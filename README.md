@@ -11,11 +11,10 @@ any browser.
 
 ## The question
 
-A model red blood cell is about 8 µm across, roughly ten to twenty wavelengths of
-visible or near-infrared light in blood plasma. A full 3D finite-element simulation of
-the light it scatters needs about ten million unknowns, and one such simulation is
-needed for every direction the light can come from. Averaging over all orientations of
-the cell that way is too expensive.
+A model red blood cell is about 8 µm across, roughly eight to sixteen wavelengths of
+red or near-infrared light in blood plasma. A full 3D finite-element simulation of
+the light it scatters needs about ten million unknowns, and the average over all
+orientations of the cell needs many directions of the light. That is too expensive.
 
 The same problem can be solved on a 2D slice through the cell's axis, at a small
 fraction of the cost. It is not obvious why this is allowed, because light arriving at
@@ -26,7 +25,7 @@ an angle does not share the cell's symmetry. This page shows why it works.
 Seen face-on, the model cell is a circle: its biconcave outline turned around an axis.
 
 1. Walk around any ring that circles the axis. The incoming light rises and falls in a
-   pattern that repeats once per turn.
+   pattern that returns to its starting value after each full turn.
 2. Any such pattern is a sum of simple ones (harmonics): the same all the way round,
    up and down once per turn, twice per turn, and so on. For a plane wave the amounts
    are Bessel functions.
@@ -34,9 +33,9 @@ Seen face-on, the model cell is a circle: its biconcave outline turned around an
    Maxwell's equations split into one separate equation per harmonic, with only the
    distance from the axis and the height left in it. That is a 2D problem.
 4. Adding the solved harmonics gives the full 3D field.
-5. Tilting the light changes how much of each harmonic is present. It does not change
-   the equations to be solved, so the costly part of each solve is done once and
-   reused for every direction.
+5. Tilting the light changes how much of each harmonic is present. It changes the source
+   in each harmonic's equation but not the operator, so the costly part of each solve
+   is done once per wavelength and reused for every direction.
 
 ## What is on the page
 
@@ -58,8 +57,8 @@ still qualifies. Oval, spiky or bent cells, or cells touching each other, need a
 3D model.
 
 The figures follow one fixed direction of the electric field. A solver works with field
-components along, around and outward from the axis, which shifts each harmonic number
-by one. The page notes this where it matters.
+components along, around and outward from the axis, which moves each harmonic number
+up or down by one. The page notes this where it matters.
 
 ## Details
 

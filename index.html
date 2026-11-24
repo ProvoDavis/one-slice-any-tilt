@@ -45,7 +45,9 @@ p{margin:0;max-width:66ch}
 .lede{font-size:18px}
 .short{margin-top:18px;max-width:66ch;display:grid;gap:6px}
 .short b{font-family:var(--font-head);font-weight:600;font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
-.controls{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin-top:28px;padding-block:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 20px;align-items:end}
+.controls{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin-top:28px;padding-block:12px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:end}
+.controls .ctl{flex:1 1 170px}
+.controls .ctl.btn{flex:0 0 auto}
 .ctl{display:grid;gap:4px;min-width:0}
 .mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 20px;padding-bottom:10px;border-bottom:1px solid var(--line)}
 .ctl label{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
@@ -61,7 +63,7 @@ figcaption{font-size:14px;color:var(--muted);max-width:70ch}
 figcaption strong{color:var(--fg);font-weight:600}
 figcaption .fn{font-family:var(--font-mono);font-weight:500;font-size:13px}
 .views{display:flex;flex-wrap:wrap;gap:14px}
-.views .v{flex:1.55 1 320px;min-width:0;display:grid;gap:6px}
+.views .v{flex:1.55 1 320px;min-width:0;display:grid;gap:6px;align-content:start}
 .views .v.top{flex:1 1 240px}
 canvas{display:block;max-width:100%;border-radius:4px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)}
@@ -69,7 +71,7 @@ canvas{display:block;max-width:100%;border-radius:4px}
 .sw{width:22px;height:0;border-top:2px solid var(--fg)}
 .sw.acc{border-top-color:var(--accent)}
 .sw.bar{width:10px;height:10px;border:0;border-radius:2px;background:var(--accent)}
-.sw.bar.off{background:var(--axis)}
+.sw.bar.off{background:var(--faint)}
 .readout{font-family:var(--font-mono);font-size:13px;color:var(--fg)}
 .readout .ok{color:var(--fg);font-weight:500}
 svg{display:block;width:100%;height:auto;overflow:visible}
@@ -91,12 +93,13 @@ details summary{cursor:pointer}
 .eq.steps::after{content:none}
 .derive{display:block}
 .derive summary{color:var(--accent);font-weight:500;font-size:15px}
-.derive[open]{display:grid;gap:8px}
+.derive[open]{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
 .derive p{color:var(--fg)}
 .eq::after{content:"(" counter(eq) ")";position:absolute;right:12px;top:10px;color:var(--muted);font-weight:500}
-.eq i,.math p i{font-family:var(--font-body);font-style:italic}
+p i,li i,figcaption i,summary i,.eq i{font-family:Georgia,'Times New Roman',serif;font-style:italic}
 .live{font-family:var(--font-mono);font-weight:500;color:var(--accent)}
-@media (max-width:640px){ .controls{position:static} }
+@media (max-width:640px),(max-height:520px){ .controls{position:static} }
+@media (max-width:640px){ .eq{white-space:normal} }
 @media (prefers-reduced-motion: reduce){ *{scroll-behavior:auto} }
 </style>
 </head>
@@ -113,11 +116,11 @@ details summary{cursor:pointer}
   </header>
 
   <div class="controls" role="group" aria-label="Settings for every figure on this page">
-    <div class="ctl"><label for="tilt">Light tilt from the axis, θ <output id="tiltOut" for="tilt">60°</output></label><input id="tilt" type="range" min="0" max="90" step="1" value="60"></div>
-    <div class="ctl"><label for="nkeep">Harmonics kept, N <output id="nOut" for="nkeep">20</output></label><input id="nkeep" type="range" min="0" max="80" step="1" value="20"></div>
+    <div class="ctl"><label for="tilt">Tilt from the axis, θ <output id="tiltOut" for="tilt">60°</output></label><input id="tilt" type="range" min="0" max="90" step="1" value="60"></div>
+    <div class="ctl"><label for="nkeep">Highest harmonic kept, N <output id="nOut" for="nkeep">20</output></label><input id="nkeep" type="range" min="0" max="80" step="1" value="20"></div>
     <div class="ctl"><label for="rho">Ring radius, r <output id="rhoOut" for="rho">3.91 µm</output></label><input id="rho" type="range" min="0.5" max="3.91" step="0.01" value="3.91"></div>
     <div class="ctl"><label for="lam">Wavelength in vacuum, λ</label><select id="lam"><option value="650">650 nm</option><option value="800" selected>800 nm</option><option value="1100">1100 nm</option><option value="1300">1300 nm</option></select></div>
-    <div class="ctl"><button id="play" type="button">Pause wave</button></div>
+    <div class="ctl btn"><button id="play" type="button">Pause wave</button></div>
   </div>
 
   <section class="step" aria-labelledby="s1">
@@ -125,7 +128,7 @@ details summary{cursor:pointer}
     <p>Figure 1, left: the cell cut through its axis, with the incoming light's crests (red) and troughs (blue) moving across it. Right: looking straight down the axis at the cell's mid-height, where the ring sits. Set the tilt to 0° and the whole ring rises and falls together. Tilt toward 90° and the crests sweep across the ring, so different points on it are at different stages of the wave.</p>
     <div class="math">
       <p class="tag">In symbols</p>
-      <p>Use coordinates around the cell's axis: <i>r</i> (distance from the axis), <i>φ</i> (angle around it) and <i>z</i> (height). These are drawn in violet in the two views of Figure 1, together with the tilt <i>θ</i> and the direction <i>x</i> that the light leans toward. In plasma the wavenumber is <i>k</i> = 2π<i>n</i>/<i>λ</i>. The red and blue stripes in both views of Figure 1 are the plane wave, tilted by <i>θ</i> from the axis:</p>
+      <p>Use coordinates around the cell's axis: <i>r</i> (distance from the axis), <i>φ</i> (angle around it) and <i>z</i> (height). These are drawn in violet in the two views of Figure 1, together with the tilt <i>θ</i> and the direction <i>x</i> that the light leans toward. In plasma the wavenumber is <i>k</i> = 2π<i>n</i><sub>p</sub>/<i>λ</i>, with <i>n</i><sub>p</sub> = 1.345 the refractive index of plasma and <i>λ</i> the wavelength in vacuum. The red and blue stripes in both views of Figure 1 are the plane wave, tilted by <i>θ</i> from the axis:</p>
       <div class="eq"><i>E</i><sub>in</sub> = <i>E</i><sub>0</sub> · exp[ i <i>k</i> ( <i>x</i> sin <i>θ</i> − <i>z</i> cos <i>θ</i> ) ] · e<sup>−i<i>ωt</i></sup></div>
       <p><i>E</i><sub>0</sub> is the wave's amplitude and e<sup>−i<i>ωt</i></sup> is its oscillation in time. Both are the same everywhere, so they ride along unchanged. The figures on this page set <i>E</i><sub>0</sub> = 1, so the wave's peak is 1.</p>
       <p>A point on the ring sits at <i>x</i> = <i>r</i> cos <i>φ</i>. Put that into equation (1), and the wave as the ring sees it is</p>
@@ -149,23 +152,23 @@ details summary{cursor:pointer}
 
   <section class="step" aria-labelledby="s2">
     <h2 id="s2"><span class="num">2</span>Walk once around the ring</h2>
-    <p>Equation (2) is the light's field at each point of the ring. Figure 2 plots it going once around (0° is the side the light is heading toward; 90° is the top of the ring in Figure 1's top view). The black line in Figure 2 is the light's real field. The violet line in Figure 2 adds up the simple patterns from m = −N to N. Raise N with the slider until the violet line sits on the black one. Hover Figure 2 to see that point marked on the ring in Figure 1.</p>
+    <p>Equation (2) is the light's field at each point of the ring. Figure 2 plots it going once around (0° is the side the light is heading toward; 90° is the top of the ring in Figure 1's top view). The black line in Figure 2 is the light's field (its real part). The violet line adds up simple patterns: the one that is the same all the way round, the one that goes up and down once per turn, and so on up to N times per turn. Raise N with the slider until the violet line sits on the black one.</p>
     <div class="math">
       <p class="tag">In symbols</p>
-      <p>Anything that repeats once per turn is a sum of harmonics e<sup>i<i>mφ</i></sup> (a Fourier series). Pattern <i>m</i> goes up and down <i>m</i> times per turn. Here <i>f</i>(<i>φ</i>) stands for any pattern around the ring:</p>
-      <div class="eq"><i>f</i>(<i>φ</i>) = Σ<sub><i>m</i></sub> <i>c<sub>m</sub></i> e<sup>i<i>mφ</i></sup>,&nbsp;&nbsp;&nbsp;<i>c<sub>m</sub></i> = (1/2π) ∫ <i>f</i>(<i>φ</i>) e<sup>−i<i>mφ</i></sup> d<i>φ</i></div>
+      <p>Any pattern that returns to its starting value after each full turn is a sum of harmonics e<sup>i<i>mφ</i></sup> (a Fourier series), with <i>m</i> a whole number. Harmonic <i>m</i> goes through <i>m</i> full cycles per turn. In Figure 2, the violet line keeps the harmonics from <i>m</i> = −<i>N</i> to <i>N</i>. Here <i>f</i>(<i>φ</i>) stands for any pattern around the ring:</p>
+      <div class="eq"><i>f</i>(<i>φ</i>) = Σ<sub><i>m</i></sub> <i>c<sub>m</sub></i> e<sup>i<i>mφ</i></sup>,&nbsp;&nbsp;&nbsp;<i>c<sub>m</sub></i> = (1/2π) ∫<sub>0</sub><sup>2π</sup> <i>f</i>(<i>φ</i>) e<sup>−i<i>mφ</i></sup> d<i>φ</i></div>
       <p>For the wave on the ring, equation (2), the sum is known exactly, with <i>J<sub>m</sub></i> the Bessel function of order <i>m</i>:</p>
       <div class="eq">exp( i <i>a</i> cos <i>φ</i> ) = Σ<sub><i>m</i> = −∞…∞</sub> i<sup><i>m</i></sup> <i>J<sub>m</sub></i>(<i>a</i>) e<sup>i<i>mφ</i></sup></div>
       <details class="derive"><summary>Show where equation (4) comes from</summary>
         <p>Equation (3) says how to find the amount of each harmonic: multiply the pattern <i>f</i>(<i>φ</i>) by e<sup>−i<i>mφ</i></sup> and average once around the ring. For us the pattern is the wave in equation (2), so <i>f</i>(<i>φ</i>) = exp( i <i>a</i> cos <i>φ</i> ):</p>
-        <div class="eq steps"><i>c<sub>m</sub></i> = (1/2π) ∫ <i>f</i>(<i>φ</i>) e<sup>−i<i>mφ</i></sup> d<i>φ</i><br>&nbsp;&nbsp;&nbsp;= (1/2π) ∫ exp( i <i>a</i> cos <i>φ</i> ) e<sup>−i<i>mφ</i></sup> d<i>φ</i>&nbsp;&nbsp;&nbsp;&nbsp;put in <i>f</i>(<i>φ</i>) = exp( i <i>a</i> cos <i>φ</i> )<br>&nbsp;&nbsp;&nbsp;= i<sup><i>m</i></sup> <i>J<sub>m</sub></i>(<i>a</i>)&nbsp;&nbsp;&nbsp;&nbsp;the definition of <i>J<sub>m</sub></i></div>
-        <p>The last line is not a calculation. This integral is one of the standard definitions of the Bessel function <i>J<sub>m</sub></i>, in the same way that sine and cosine are defined rather than computed. Putting these <i>c<sub>m</sub></i> into equation (3) gives equation (4). In textbooks and tables the result is listed as the Jacobi–Anger identity.</p>
+        <div class="eq steps"><i>c<sub>m</sub></i> = (1/2π) ∫<sub>0</sub><sup>2π</sup> <i>f</i>(<i>φ</i>) e<sup>−i<i>mφ</i></sup> d<i>φ</i><br>&nbsp;&nbsp;&nbsp;= (1/2π) ∫<sub>0</sub><sup>2π</sup> exp( i <i>a</i> cos <i>φ</i> ) e<sup>−i<i>mφ</i></sup> d<i>φ</i>&nbsp;&nbsp;&nbsp;&nbsp;put in <i>f</i>(<i>φ</i>) = exp( i <i>a</i> cos <i>φ</i> )<br>&nbsp;&nbsp;&nbsp;= i<sup><i>m</i></sup> <i>J<sub>m</sub></i>(<i>a</i>)&nbsp;&nbsp;&nbsp;&nbsp;Bessel's integral</div>
+        <p>The last line uses a standard result. With <i>φ</i> = π/2 − <i>τ</i> the integral becomes Bessel's integral, the standard integral form of <i>J<sub>m</sub></i>; the quarter turn supplies the factor i<sup><i>m</i></sup>. Putting these <i>c<sub>m</sub></i> into equation (3) gives equation (4). In textbooks and tables the result is listed as the Jacobi–Anger identity.</p>
       </details>
-      <p>In Figure 2, the black line is the left side of equation (4) (its real part, moving in time). The violet line is the right side of (4) with the sum cut off at |<i>m</i>| ≤ <i>N</i>.</p>
+      <p>In Figure 2, the black line is the left side of equation (4) (its real part, moving in time). The violet line is the right side of equation (4) with the sum cut off at |<i>m</i>| ≤ <i>N</i>.</p>
     </div>
     <figure class="fig" id="lineFig">
       <div class="legend"><span><i class="sw"></i>light's field on the ring</span><span><i class="sw acc"></i>sum of the kept harmonics</span></div>
-      <svg id="lineChart" viewBox="0 0 720 250" role="img" aria-label="Field around the ring and its harmonic sum"></svg>
+      <div class="scroll"><svg id="lineChart" viewBox="0 0 720 250" role="img" aria-label="Field around the ring and its harmonic sum"></svg></div>
       <figcaption><strong class="fn">Figure 2.</strong> The light's field around the ring (black) and the sum of the kept harmonics (violet). <span class="readout" id="errNote"></span></figcaption>
     </figure>
   </section>
@@ -175,23 +178,23 @@ details summary{cursor:pointer}
     <p>Each bar in Figure 3 is one simple pattern around the ring. m = 0 is the same all the way round, m = 1 goes up and down once per turn, m = 2 twice, and so on. The bar's height is how much of that pattern the tilted light contains. Patterns m and −m are mirror images of equal size, so only m ≥ 0 is drawn. Violet bars are the ones being kept.</p>
     <details class="derive"><summary>Show what the first few harmonics look like around the ring</summary>
       <div class="scroll"><svg id="harm" viewBox="0 0 760 372" role="img" aria-label="The patterns of harmonics 0, 1, 2, 3 and 6 around the ring"></svg></div>
-      <p>Each row is one harmonic. On the left is its pattern on the ring, seen from above as in Figure 1 (red up, blue down). On the right is the same pattern unrolled, going once around from 0° to 360°. Harmonic <i>m</i> is cos <i>mφ</i>: it goes up and down <i>m</i> times per turn. The tilted light in Figure 2 is a mix of these, in the amounts shown by the bars in Figure 3.</p>
+      <p>Each row is one harmonic. On the left is its pattern on the ring, seen from above as in Figure 1 (red up, blue down). On the right is the same pattern unrolled, going once around from 0° to 360°. Harmonics <i>m</i> and −<i>m</i> together make cos <i>mφ</i>, which goes up and down <i>m</i> times per turn. The tilted light in Figure 2 is a mix of these, in the amounts shown by the bars in Figure 3.</p>
     </details>
-    <p>The bars stop shortly past m = k·r·sin θ (the dashed line in Figure 3). Around the ring, the wave's phase swings by at most that many radians, so it cannot wiggle faster than that. Face-on (θ = 0) only m = 0 is present.</p>
+    <p>The bars stop shortly past <i>m</i> = <i>a</i> = <i>k r</i> sin <i>θ</i> (the dashed line in Figure 3). Around the ring the wave's phase is <i>a</i> cos <i>φ</i>, which changes by at most <i>a</i> radians per radian of <i>φ</i>, so no part of the ring wiggles faster than harmonic <i>m</i> = <i>a</i>. Face-on (θ = 0) only m = 0 is present.</p>
     <div class="math">
       <p class="tag">In symbols</p>
       <p>From equation (4), the amount of harmonic <i>m</i> is <i>c<sub>m</sub></i> = i<sup><i>m</i></sup> <i>J<sub>m</sub></i>(<i>a</i>). Each bar's height is its size:</p>
       <div class="eq">bar <i>m</i> = | <i>J<sub>m</sub></i>(<i>a</i>) |,&nbsp;&nbsp;&nbsp;<i>a</i> = <i>k r</i> sin <i>θ</i></div>
-      <p>Two facts about Bessel functions explain all of Figure 3. First, <i>J</i><sub>0</sub>(0) = 1 and every other <i>J<sub>m</sub></i>(0) = 0, so face-on light has one bar. Second, <i>J<sub>m</sub></i>(<i>a</i>) falls off very fast once <i>m</i> passes <i>a</i>, so the bars stop just beyond the dashed line in Figure 3 at <i>m</i> = <i>a</i>. With the sliders as set, <span class="live aNow"></span>.</p>
+      <p>Two facts about Bessel functions explain the shape of Figure 3. First, <i>J</i><sub>0</sub>(0) = 1 and every other <i>J<sub>m</sub></i>(0) = 0, so face-on light has one bar. Second, <i>J<sub>m</sub></i>(<i>a</i>) falls off very fast once <i>m</i> passes <i>a</i>, so the bars stop just beyond the dashed line in Figure 3 at <i>m</i> = <i>a</i>. With the sliders as set, <span class="live aNow"></span>.</p>
     </div>
     <figure class="fig" id="barFig">
       <div class="mini" role="group" aria-label="Settings for Figure 3">
-        <div class="ctl"><label for="tilt3">Light tilt from the axis, θ <output id="tilt3Out" for="tilt3"></output></label><input id="tilt3" type="range" min="0" max="90" step="1" value="60"></div>
+        <div class="ctl"><label for="tilt3">Tilt from the axis, θ <output id="tilt3Out" for="tilt3"></output></label><input id="tilt3" type="range" min="0" max="90" step="1" value="60"></div>
         <div class="ctl"><label for="rho3">Ring radius, r <output id="rho3Out" for="rho3"></output></label><input id="rho3" type="range" min="0.5" max="3.91" step="0.01" value="3.91"></div>
-        <div class="ctl"><label for="nkeep3">Harmonics kept, N <output id="nkeep3Out" for="nkeep3"></output></label><input id="nkeep3" type="range" min="0" max="80" step="1" value="20"></div>
+        <div class="ctl"><label for="nkeep3">Highest harmonic kept, N <output id="nkeep3Out" for="nkeep3"></output></label><input id="nkeep3" type="range" min="0" max="80" step="1" value="20"></div>
       </div>
       <div class="legend"><span><i class="sw bar"></i>kept (m ≤ N)</span><span><i class="sw bar off"></i>not kept</span></div>
-      <svg id="barChart" viewBox="0 0 720 230" role="img" aria-label="Size of each harmonic in the tilted light"></svg>
+      <div class="scroll"><svg id="barChart" viewBox="0 0 720 230" role="img" aria-label="Size of each harmonic in the tilted light"></svg></div>
       <figcaption><strong class="fn">Figure 3.</strong> How much of each harmonic the tilted light contains. The sliders above the bars are the same ones as at the top of the page. <span class="readout" id="needNote"></span></figcaption>
       <details><summary>Bar sizes as numbers</summary><div class="bt" id="barTable"></div></details>
     </figure>
@@ -199,29 +202,30 @@ details summary{cursor:pointer}
 
   <section class="step" aria-labelledby="s4">
     <h2 id="s4"><span class="num">4</span>Why each harmonic is its own 2D problem</h2>
-    <p><strong>Symmetry decides much about the scattered light.</strong> A pattern that goes up and down three times per turn scatters into light that goes up and down three times per turn. The equations below show this.</p>
+    <p><strong>Symmetry decides much about the scattered light.</strong> A pattern that goes up and down three times per turn scatters into light that goes up and down three times per turn. Equations (6) to (8) show this.</p>
     <p>The equations are also linear, so a mix of harmonics scatters into the sum of each harmonic's scattered light.</p>
     <p>So for each harmonic, how the scattered light varies around the axis is already settled: it matches the incoming harmonic. What is left to solve is how it varies with distance from the axis and with height. That is the 2D slice.</p>
     <div class="math">
       <p class="tag">In symbols</p>
-      <p>The field obeys Maxwell's equation at one frequency, with <i>k</i><sub>0</sub> = 2π/<i>λ</i> and <i>ε</i> = <i>n</i>² (the refractive index squared). For the round cell, <i>ε</i> depends on <i>r</i> and <i>z</i> but not on <i>φ</i>:</p>
-      <div class="eq">∇×∇×<b>E</b> − <i>k</i><sub>0</sub>² <i>ε</i>(<i>r</i>, <i>z</i>) <b>E</b> = source from the incoming wave</div>
-      <p>Write the unknown field in equation (6) as a sum of harmonics, each with its own slice function <b>E</b><sub><i>m</i></sub>(<i>r</i>, <i>z</i>):</p>
+      <p>Let <b>E</b> be the scattered field: the total field minus the incoming wave <b>E</b><sub>in</sub>. It obeys Maxwell's equation at one frequency, with <i>k</i><sub>0</sub> = 2π/<i>λ</i> and <i>ε</i> the refractive index squared (<i>ε</i><sub>p</sub> = <i>n</i><sub>p</sub>² in the plasma). For the round cell, <i>ε</i> depends on <i>r</i> and <i>z</i> but not on <i>φ</i>:</p>
+      <div class="eq">∇×∇×<b>E</b> − <i>k</i><sub>0</sub>² <i>ε</i>(<i>r</i>, <i>z</i>) <b>E</b> = <i>k</i><sub>0</sub>² ( <i>ε</i> − <i>ε</i><sub>p</sub> ) <b>E</b><sub>in</sub></div>
+      <p>The right side is the source from the incoming wave. It is non-zero only inside the red blood cell, where <i>ε</i> differs from <i>ε</i><sub>p</sub>.</p>
+      <p>Write the scattered field in equation (6) as a sum of harmonics, each with its own slice function <b>E</b><sub><i>m</i></sub>(<i>r</i>, <i>z</i>). Its three components point outward from the axis, around it and along it (<i>E<sub>r</sub></i>, <i>E<sub>φ</sub></i>, <i>E<sub>z</sub></i>):</p>
       <div class="eq"><b>E</b>(<i>r</i>, <i>φ</i>, <i>z</i>) = Σ<sub><i>m</i></sub> <b>E</b><sub><i>m</i></sub>(<i>r</i>, <i>z</i>) e<sup>i<i>mφ</i></sup></div>
       <p>Only the angle <i>φ</i> separates off. The slice function <b>E</b><sub><i>m</i></sub>(<i>r</i>, <i>z</i>) is different for each <i>m</i>, and inside it <i>r</i> and <i>z</i> do not separate from each other, because the cell's outline ties them together. That is why each slice needs its own numerical solve.</p>
       <p>Putting the sum in equation (7) into equation (6) gives a separate equation for each harmonic <i>m</i>, with only <i>r</i> and <i>z</i> left in it:</p>
-      <div class="eq"><i>L<sub>m</sub></i> <b>E</b><sub><i>m</i></sub>(<i>r</i>, <i>z</i>) = <b>S</b><sub><i>m</i></sub>(<i>r</i>, <i>z</i>)&nbsp;&nbsp;&nbsp;(<i>L<sub>m</sub></i> = the curl-curl with ∂/∂<i>φ</i> → i<i>m</i>)</div>
+      <div class="eq"><i>L<sub>m</sub></i> <b>E</b><sub><i>m</i></sub>(<i>r</i>, <i>z</i>) = <b>S</b><sub><i>m</i></sub>(<i>r</i>, <i>z</i>)&nbsp;&nbsp;&nbsp;(<i>L<sub>m</sub></i> = ∇×∇× − <i>k</i><sub>0</sub>²<i>ε</i> with ∂/∂<i>φ</i> → i<i>m</i>)</div>
       <details class="derive"><summary>Show why equation (6) splits into one equation per harmonic</summary>
         <p>Now put the sum in equation (7) into equation (6). Two things act on each term of the sum: the curl-curl, and multiplication by <i>ε</i>.</p>
-        <p>The curl contains ∂/∂<i>φ</i>. Acting on e<sup>i<i>mφ</i></sup>, that gives back the same e<sup>i<i>mφ</i></sup> times a factor i<i>m</i>. Multiplying by <i>ε</i>(<i>r</i>, <i>z</i>) does not change e<sup>i<i>mφ</i></sup> either, because <i>ε</i> has no <i>φ</i> in it. So the term for harmonic <i>m</i> goes in multiplied by e<sup>i<i>mφ</i></sup> and comes out still multiplied by e<sup>i<i>mφ</i></sup>. Neither operation turns it into a different harmonic.</p>
+        <p>In the components <i>E<sub>r</sub></i>, <i>E<sub>φ</sub></i>, <i>E<sub>z</sub></i>, the angle <i>φ</i> enters the curl only through ∂/∂<i>φ</i>. Acting on e<sup>i<i>mφ</i></sup>, that gives back the same e<sup>i<i>mφ</i></sup> times a factor i<i>m</i>. Multiplying by <i>ε</i>(<i>r</i>, <i>z</i>) does not change e<sup>i<i>mφ</i></sup> either, because <i>ε</i> has no <i>φ</i> in it. So the term for harmonic <i>m</i> goes in multiplied by e<sup>i<i>mφ</i></sup> and comes out still multiplied by e<sup>i<i>mφ</i></sup>. Neither operation turns it into a different harmonic.</p>
         <p>Equation (6) is then a sum of pieces, one for each <i>m</i>, each multiplied by its own e<sup>i<i>mφ</i></sup>. The source on the right splits the same way (step 3). Pieces with different <i>m</i> cannot cancel each other all the way around the ring, so each piece has to balance by itself.</p>
         <p>That balance, for harmonic <i>m</i>, is equation (8).</p>
       </details>
-      <p>Figure 4 draws equation (7) term by term. The ring on top of each column is the known factor e<sup>i<i>mφ</i></sup>. The box underneath is the slice, where equation (8) is solved for <b>E</b><sub><i>m</i></sub>(<i>r</i>, <i>z</i>); it has three components (<i>E<sub>r</sub></i>, <i>E<sub>φ</sub></i>, <i>E<sub>z</sub></i>). The source <b>S</b><sub><i>m</i></sub> is the bar from Figure 3: it carries i<sup><i>m</i></sup> <i>J<sub>m</sub></i>(<i>k r</i> sin <i>θ</i>).</p>
+      <p>Figure 4 draws equation (7) term by term. The ring on top of each column is the known factor e<sup>i<i>mφ</i></sup>. The box underneath is the slice, where equation (8) is solved for <b>E</b><sub><i>m</i></sub>(<i>r</i>, <i>z</i>). The source <b>S</b><sub><i>m</i></sub> carries the bar from Figure 3, i<sup><i>m</i></sup> <i>J<sub>m</sub></i>(<i>k r</i> sin <i>θ</i>).</p>
     </div>
     <figure class="fig">
       <div class="scroll"><svg id="diag" viewBox="0 0 760 320" role="img" aria-label="Each harmonic is solved on its own slice, then added up"></svg></div>
-      <figcaption><strong class="fn">Figure 4.</strong> <strong>Equation (7) as a picture.</strong> Each term is a known pattern around the axis (the ring; red up, blue down) times an unknown field on the slice (the box). The box is the same every time: half the side view in Figure 1, with the cell's axis on its left edge (dashed) and an absorbing layer on the other three edges (grey). The field on it, <b>E</b><sub><i>m</i></sub>(<i>r</i>, <i>z</i>), is different for each harmonic. The question mark marks it as the unknown. The solver finds it from equation (8): one 2D solve per harmonic, and that one solve serves every direction of the light.</figcaption>
+      <figcaption><strong class="fn">Figure 4.</strong> <strong>Equation (7) as a picture.</strong> Each term is a known pattern around the axis (the ring; red up, blue down) times an unknown field on the slice (the box). The box is the same every time: half the side view in Figure 1, with the cell's axis on its left edge (dashed) and an absorbing layer on the other three edges (grey). The field on it, <b>E</b><sub><i>m</i></sub>(<i>r</i>, <i>z</i>), is different for each harmonic. The question mark marks it as the unknown. The solver finds it from equation (8): one 2D problem per harmonic for each direction of the light. Step 5 says what is reused from one direction to the next.</figcaption>
     </figure>
   </section>
 
@@ -230,17 +234,17 @@ details summary{cursor:pointer}
     <p>These are consequences of steps 1 to 4 for the planned red blood cell simulations. They are facts about the cost, not steps to carry out.</p>
     <ul id="runs">
       <li><strong>Face-on light takes one 2D solve.</strong> Only one harmonic is present (Figure 3 with the tilt at 0°).</li>
-      <li id="edgeLine"><strong>Edge-on light takes the most.</strong> Many harmonics are present, and each is a small, independent 2D solve.</li>
-      <li><strong>The hard part of each solve is done once, whatever the tilt.</strong> Tilting the light relative to the cell does not bring in new kinds of harmonics. It changes how much of each one the light contains (Figure 3). The costly part of solving a harmonic depends only on the cell, so it is done once per harmonic. For each new tilt, the solver takes the new amounts and finishes each harmonic quickly. This is what makes averaging over orientations cheap.</li>
+      <li id="edgeLine"><strong>Edge-on light takes the most.</strong> Many harmonics are present. Harmonic −m is the mirror image of m, so each m is one small, independent 2D solve.</li>
+      <li><strong>The hard part of each solve is done once, whatever the tilt.</strong> Tilting the light relative to the cell does not change the equation for any harmonic. It changes only the source: how much of each harmonic the light contains (Figure 3) and how that varies over the slice. The costly part of solving a harmonic depends only on the cell and the wavelength, so it is done once per harmonic at each wavelength. For each new tilt, the solver reuses that stored work and gets the new field quickly. This is what makes averaging over orientations cheap.</li>
       <li><strong>The limit: the cell must be round seen face-on.</strong> A swollen, cup-shaped cell still is. Oval, spiky or bent cells, or cells touching each other, need the full 3D model.</li>
     </ul>
     <div class="math">
       <p class="tag">In symbols</p>
-      <p>Adding the solved harmonics back, equation (7), gives the field everywhere. The tilt <i>θ</i> appears only in the source, never in the operator:</p>
+      <p>Adding the solved harmonics back, equation (7), gives the field everywhere. The tilt <i>θ</i> appears only in the source, never in the operator. For one fixed direction of the incoming electric field:</p>
       <div class="eq"><i>L<sub>m</sub></i> has no <i>θ</i>;&nbsp;&nbsp;&nbsp;<b>S</b><sub><i>m</i></sub> ∝ i<sup><i>m</i></sup> <i>J<sub>m</sub></i>(<i>k r</i> sin <i>θ</i>) e<sup>−i<i>k z</i> cos <i>θ</i></sup></div>
-      <p>So each <i>L<sub>m</sub></i> in equation (8) is factored once, and every tilt and polarization is one more right-hand side. For the polarization shift in the note below: a field along a fixed direction <b>ŷ</b> is <b>ŷ</b> = sin <i>φ</i> <b>r̂</b> + cos <i>φ</i> <b>φ̂</b>, and sin <i>φ</i>, cos <i>φ</i> are made of e<sup>±i<i>φ</i></sup>, which moves every <i>m</i> by ±1.</p>
+      <p>So each <i>L<sub>m</sub></i> in equation (8) is factored once per wavelength, and every tilt and polarization is one more right-hand side. In the solver's components the harmonic numbers shift by one. A field along the fixed direction <i>y</i> has unit vector <b>e</b><sub><i>y</i></sub> = sin <i>φ</i> <b>e</b><sub><i>r</i></sub> + cos <i>φ</i> <b>e</b><sub><i>φ</i></sub>, and sin <i>φ</i>, cos <i>φ</i> are made of e<sup>±i<i>φ</i></sup>, so harmonic <i>m</i> of Figures 1 to 3 feeds the solver's harmonics <i>m</i> − 1 and <i>m</i> + 1.</p>
     </div>
-    <p class="note">Figures 1 to 3 follow one fixed direction of the electric field. The solver splits the field into parts pointing along, around and outward from the axis, and those directions turn as you walk around the ring. That shifts each harmonic number by one: what these figures call m = 0 for face-on light, the solver labels m = ±1. It is still a single 2D solve, and nothing else changes. Wave numbers use the plasma's refractive index, 1.345; the cell outline is Evans and Fung's (diameter 7.82 µm).</p>
+    <p class="note">Figures 1 to 3 follow one fixed direction of the electric field. The solver splits the field into parts pointing along, around and outward from the axis, and those directions turn as you walk around the ring. Each harmonic m of these figures then feeds the solver's harmonics m − 1 and m + 1: what these figures call m = 0 for face-on light, the solver labels m = ±1. That is still a single 2D solve, because −1 is the mirror image of +1. The highest harmonic needed rises by one. The cell outline is Evans and Fung's (diameter 7.82 µm), and the plasma index 1.345 is used at every wavelength.</p>
   </section>
 </div>
 
@@ -248,9 +252,9 @@ details summary{cursor:pointer}
 (function(){
   "use strict";
   var NP=1.345, R=3.91, C0=0.81, C2=7.83, C4=-4.39;
-  var NS=512, MMAX=80, NPH=361, TAU=2*Math.PI;
+  var NS=512, MMAX=80, NPH=1441, TAU=2*Math.PI;
   function $(id){return document.getElementById(id);}
-  var S={theta:60,N:20,lam:800,rho:3.91,t:0,playing:true,hoverPhi:null,x:0,err:0,maxAbs:1,hoverM:null};
+  var S={theta:60,N:20,lam:800,rho:3.91,t:0,playing:true,hoverPhi:null,x:0,err:0,maxAbs:1};
   S.playing=!window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Evans-Fung half-thickness profile, parametrised so the rim is smooth
@@ -351,10 +355,12 @@ details summary{cursor:pointer}
     label(ctx,"axis",X(0)+6,Y(zmin)-10,"left");
     arrow(ctx,X(0),Y(zmax-1.35),X(0),Y(zmax-0.3));
     label(ctx,"z",X(0)+12,Y(zmax-0.5),"center",C.accent,true);
+    ctx.setLineDash([3,3]); ctx.lineWidth=1.2; ctx.strokeStyle=C.accent; ctx.beginPath(); ctx.moveTo(X(0),Y(0)); ctx.lineTo(X(xmax-0.2),Y(0)); ctx.stroke(); ctx.setLineDash([]);
+    label(ctx,"x",X(xmax-0.45),Y(0)-13,"center",C.accent,true);
     ctx.strokeStyle=C.accent; ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(X(0),Y(0)); ctx.lineTo(X(S.rho),Y(0)); ctx.stroke();
     label(ctx,"r",X(S.rho/2),Y(0)-12,"center",C.accent,true);
     [S.rho,-S.rho].forEach(function(xr){ctx.beginPath(); ctx.arc(X(xr),Y(0),5,0,TAU); ctx.fillStyle=C.fg; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle=C.surface; ctx.stroke();});
-    label(ctx,"ring, seen edge-on",X(S.rho)+8 > V.w-110 ? X(S.rho)-8 : X(S.rho)+8,Y(0)-14,X(S.rho)+8 > V.w-110 ? "right":"left");
+    label(ctx,"ring, seen edge-on",X(S.rho)+8 > V.w-110 ? X(S.rho)-8 : X(S.rho)+8,Y(0)+15,X(S.rho)+8 > V.w-110 ? "right":"left");
     var ax=-4.3, az=zmax-1.25, L=0.8;
     arrow(ctx,X(ax-s*L),Y(az+c*L),X(ax+s*L),Y(az-c*L));
     label(ctx,"light",X(ax+s*L)+10,Y(az-c*L)+10,"left");
@@ -379,15 +385,16 @@ details summary{cursor:pointer}
     ctx.beginPath(); ctx.arc(X(0),Y(0),3,0,TAU); ctx.fillStyle=C.fg; ctx.fill();
     label(ctx,"axis",X(0),Y(0)+13,"center");
     var rr=S.rho*sc;
-    label(ctx,"0°",X(0)+rr+(rr>V.w*0.4?-16:14),Y(0),"center");
-    label(ctx,"90°",X(0),Y(0)-rr+(rr>V.w*0.4?16:-12),"center");
+    var phiR=Math.min(26,Math.max(10,rr*0.55));
+    label(ctx,"0°",X(0)+rr+(rr>V.w*0.4?-16:14),Y(0)+13,"center");
+    if(rr>=40)label(ctx,"90°",X(0),Y(0)-rr+(rr>V.w*0.4?16:-12),"center");
     var pf=S.hoverPhi!==null?S.hoverPhi:0.7, px=X(S.rho*Math.cos(pf)), py=Y(S.rho*Math.sin(pf));
-    ctx.setLineDash([3,3]); ctx.lineWidth=1.2; ctx.strokeStyle=C.fg; ctx.beginPath(); ctx.moveTo(X(0),Y(0)); ctx.lineTo(X(hi-0.2),Y(0)); ctx.stroke(); ctx.setLineDash([]);
-    label(ctx,"x",X(hi-0.3),Y(0)+14,"center",C.fg,true);
+    ctx.setLineDash([3,3]); ctx.lineWidth=1.2; ctx.strokeStyle=C.accent; ctx.beginPath(); ctx.moveTo(X(0),Y(0)); ctx.lineTo(X(hi-0.2),Y(0)); ctx.stroke(); ctx.setLineDash([]);
+    label(ctx,"x",X(hi-0.3),Y(0)-13,"center",C.accent,true);
     ctx.strokeStyle=C.accent; ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(X(0),Y(0)); ctx.lineTo(px,py); ctx.stroke();
-    ctx.lineWidth=2; ctx.beginPath(); ctx.arc(X(0),Y(0),26,0,-pf,true); ctx.stroke();
+    ctx.lineWidth=2; ctx.beginPath(); ctx.arc(X(0),Y(0),phiR,0,-pf,true); ctx.stroke();
     label(ctx,"r",X(0.6*S.rho*Math.cos(pf))-11*Math.sin(pf),Y(0.6*S.rho*Math.sin(pf))-11*Math.cos(pf),"center",C.accent,true);
-    label(ctx,"φ",X(0)+42*Math.cos(pf/2),Y(0)-42*Math.sin(pf/2),"center",C.accent,true);
+    label(ctx,"φ",X(0)+(phiR+16)*Math.cos(pf/2),Y(0)-(phiR+16)*Math.sin(pf/2),"center",C.accent,true);
     ctx.beginPath(); ctx.arc(px,py,5,0,TAU); ctx.fillStyle=C.accent; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle=C.surface; ctx.stroke();
     if(S.hoverPhi!==null){var hx=X(S.rho*Math.cos(S.hoverPhi)), hy=Y(S.rho*Math.sin(S.hoverPhi)); ctx.beginPath(); ctx.arc(hx,hy,7,0,TAU); ctx.fillStyle=C.accent; ctx.fill(); ctx.lineWidth=2.5; ctx.strokeStyle=C.surface; ctx.stroke();}
     if(S.theta<3){
@@ -407,7 +414,7 @@ details summary{cursor:pointer}
   function el(tag,attrs,parent){var e=document.createElementNS(NSVG,tag); for(var a in attrs)e.setAttribute(a,attrs[a]); if(parent)parent.appendChild(e); return e;}
   function lineStatic(){
     var svg=$("lineChart"); svg.innerHTML="";
-    var ymax=Math.max(1.2,Math.ceil(S.maxAbs*2+1e-9)/2);
+    var ymax=Math.max(1.2,Math.ceil(S.maxAbs*2-1e-9)/2);
     lineState.ymax=ymax;
     var X=function(ph){return LML+ph/TAU*(LW-LML-LMR);}, Y=function(v){return LMT+(ymax-v)/(2*ymax)*(LH-LMT-LMB);};
     lineState.X=X; lineState.Y=Y;
@@ -417,7 +424,7 @@ details summary{cursor:pointer}
     [0,90,180,270,360].forEach(function(d){var x=X(d/360*TAU); el("line",{x1:x,x2:x,y1:LH-LMB,y2:LH-LMB+5,style:"stroke:var(--axis)"},g);
       var t=el("text",{x:x,y:LH-LMB+19,"text-anchor":"middle",style:"fill:var(--muted);font:12px var(--font-mono)"},g); t.textContent=d+"°";});
     var t2=el("text",{x:(LML+LW-LMR)/2,y:LH-2,"text-anchor":"middle",style:"fill:var(--muted);font:12px var(--font-body)"},g); t2.textContent="angle around the ring, φ";
-    var t3=el("text",{x:LML,y:LMT-2,"text-anchor":"start",style:"fill:var(--muted);font:12px var(--font-body)"},g); t3.textContent="";
+    var t3=el("text",{x:LML,y:LMT-2,"text-anchor":"start",style:"fill:var(--muted);font:12px var(--font-body)"},g); t3.textContent="field (peak = 1)";
     lineState.ex=el("path",{style:"fill:none;stroke:var(--fg);stroke-width:2;stroke-linejoin:round"},svg);
     lineState.rc=el("path",{style:"fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round"},svg);
     lineState.cross=el("line",{y1:LMT,y2:LH-LMB,style:"stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3",visibility:"hidden"},svg);
@@ -464,15 +471,14 @@ details summary{cursor:pointer}
     [0,10,20,30,40,50,60,70,80].forEach(function(m){var t=el("text",{x:X(m),y:BH-BMB+17,"text-anchor":"middle",style:"fill:var(--muted);font:12px var(--font-mono)"},g); t.textContent=m;});
     var tx=el("text",{x:(BML+BW-BMR)/2,y:BH-4,"text-anchor":"middle",style:"fill:var(--muted);font:12px var(--font-body)"},g); tx.textContent="harmonic m (up-and-downs per turn)";
     for(var m=0;m<=mTop;m++){
-      var a=Math.hypot(cRe[m+MMAX],cIm[m+MMAX]); if(a<0.004)continue;
+      var a=Math.hypot(cRe[m+MMAX],cIm[m+MMAX]); if(a<=1e-3)continue;
       var h=Math.max(1,Y(0)-Y(a)), r=Math.min(2,bw/2,h/2), x0=X(m)-bw/2, y0=Y(a), x1=x0+bw, yb=Y(0);
       var d="M"+x0+" "+yb+"L"+x0+" "+(y0+r)+"Q"+x0+" "+y0+" "+(x0+r)+" "+y0+"L"+(x1-r)+" "+y0+"Q"+x1+" "+y0+" "+x1+" "+(y0+r)+"L"+x1+" "+yb+"Z";
-      el("path",{d:d,style:"fill:var("+(m<=S.N?"--accent":"--axis")+")"},svg);
+      el("path",{d:d,style:"fill:var("+(m<=S.N?"--accent":"--faint")+")"},svg);
     }
     if(S.x>0.05&&S.x<=mTop+0.5){var xm=X(S.x); el("line",{x1:xm,x2:xm,y1:BMT-6,y2:Y(0),style:"stroke:var(--fg);stroke-width:1.2;stroke-dasharray:4 3"},svg);
       var lt=el("text",{x:xm+(xm>BW-200?-6:6),y:BMT+2,"text-anchor":xm>BW-200?"end":"start",style:"fill:var(--fg);font:500 12px var(--font-mono)"},svg); lt.textContent="a = k·r·sin θ = "+S.x.toFixed(1);}
     el("rect",{x:BML,y:BMT,width:BW-BML-BMR,height:BH-BMT-BMB,style:"fill:transparent"},svg);
-    bars.X=X;
   }
   var tipBar=document.createElement("div"); tipBar.className="tip"; tipBar.hidden=true; $("barFig").appendChild(tipBar);
   $("barChart").addEventListener("pointermove",function(ev){
@@ -508,7 +514,7 @@ details summary{cursor:pointer}
     return s;
   }
   function diagrams(){
-    var s=marker("ah1"), cols=[60,192,316,440,548,680], ms=[0,1,2,3,null,30], subs=["₀","₁","₂","₃","","₃₀"], big="600 22px var(--font-body)", sym="italic 600 16px Georgia,'Times New Roman',serif";
+    var s=marker("ah1"), cols=[60,192,316,440,548,680], ms=[0,1,2,3,null,30], big="600 22px var(--font-body)";
     s+=txt(380,16,"known: each harmonic's pattern around the axis",{c:"--muted"});
     cols.forEach(function(cx,i){
       var m=ms[i];
@@ -517,30 +523,13 @@ details summary{cursor:pointer}
       s+=txt(cx,102,"m = "+m,{f:"500 13px var(--font-mono)"});
       s+=txt(cx,127,"×",{f:big});
       s+=slice(cx,138,84,92);
-      s+=txt(cx,254,"E"+subs[i]+"(r, z)",{c:"--accent",f:sym});
+      s+=txt(cx,254,'<tspan font-weight="700">E</tspan><tspan dy="4" font-size="11">'+m+'</tspan><tspan dy="-4">(</tspan><tspan font-style="italic">r</tspan>, <tspan font-style="italic">z</tspan>)',{c:"--accent",f:"15px var(--font-body)"});
       if(i<3)s+=txt((cx+cols[i+1])/2,160,"+",{f:big});
     });
-    s+=txt(380,278,"? = unknown field on the slice. Solved once per harmonic, in 2D.",{c:"--muted"});
+    s+=txt(380,278,"? = unknown field on the slice. One 2D problem per harmonic.",{c:"--muted"});
     s+='<path d="M'+(cols[0]-42)+' 286 L'+(cols[0]-42)+' 292 L'+(cols[5]+42)+' 292 L'+(cols[5]+42)+' 286" style="fill:none;stroke:var(--fg);stroke-width:1.2"/>';
     s+=txt(380,312,"= the full 3D field, equation (7)",{f:"600 13px var(--font-body)"});
     $("diag").innerHTML=s;
-
-    var t=marker("ah2");
-    t+=txt(20,22,"Round cell",{a:"start",f:"600 14px var(--font-head)"});
-    t+=ring(62,92,24,3,9)+arr(96,92,134,92,"ah2");
-    t+='<circle cx="178" cy="92" r="30" style="fill:color-mix(in oklab, var(--cell) 35%, var(--surface));stroke:var(--fg);stroke-width:1.2"/>';
-    t+=arr(218,92,256,92,"ah2")+ring(294,92,24,3,9);
-    t+=txt(62,138,"3 in",{f:"11px var(--font-mono)",c:"--muted"})+txt(294,138,"3 out",{f:"11px var(--font-mono)",c:"--muted"});
-    t+=txt(178,166,"pattern 3 in, pattern 3 out",{c:"--muted"});
-    t+=txt(420,22,"Oval cell",{a:"start",f:"600 14px var(--font-head)"});
-    t+=ring(462,92,24,3,9)+arr(496,92,534,92,"ah2");
-    t+='<ellipse cx="582" cy="92" rx="38" ry="24" style="fill:color-mix(in oklab, var(--cell) 35%, var(--surface));stroke:var(--fg);stroke-width:1.2"/>';
-    t+=arr(626,92,650,48,"ah2")+arr(626,92,654,92,"ah2")+arr(626,92,650,136,"ah2");
-    t+=ring(678,44,15,1,6)+ring(678,92,15,3,6)+ring(678,140,15,5,6);
-    t+=txt(702,48,"1",{a:"start",f:"11px var(--font-mono)",c:"--muted"})+txt(702,96,"3",{a:"start",f:"11px var(--font-mono)",c:"--muted"})+txt(702,144,"5",{a:"start",f:"11px var(--font-mono)",c:"--muted"});
-    t+=txt(462,138,"3 in",{f:"11px var(--font-mono)",c:"--muted"});
-    t+=txt(560,176,"pattern 3 in, patterns 1, 3 and 5 out",{c:"--muted"});
-    
 
     var hm=[0,1,2,3,6], hs=["same all the way round","up and down once per turn","twice per turn","three times per turn","six times per turn"], u="", px0=250, px1=740, rh=68;
     hm.forEach(function(m,i){
@@ -565,9 +554,9 @@ details summary{cursor:pointer}
     Array.prototype.forEach.call(document.querySelectorAll(".aNow"),function(e){e.textContent=aTxt;});
     if(S.theta<1){$("crestNote").innerHTML="<strong>Face-on:</strong> every point on the ring is at the same stage of the wave, so the ring holds only the m = 0 pattern.";}
     else{var sp=lm/s, nc=2*S.rho/sp;
-      $("crestNote").innerHTML="<strong>At "+S.theta+"° tilt and "+S.lam+" nm,</strong> crests are "+(lm*1000).toFixed(0)+" nm apart in plasma and "+sp.toFixed(2)+" µm apart where they cross the ring's plane, so the ring ("+(2*S.rho).toFixed(2)+" µm across) spans about "+nc.toFixed(1)+" crests.";}
+      $("crestNote").innerHTML="<strong>At "+S.theta+"° tilt and "+S.lam+" nm,</strong> crests are "+(lm*1000).toFixed(0)+" nm apart in plasma and "+(sp*1000).toFixed(0)+" nm apart where they cross the ring's plane, so the ring ("+(2*S.rho).toFixed(2)+" µm across) spans about "+nc.toFixed(1)+" crests.";}
     var e=S.err*100;
-    $("errNote").innerHTML="Keeping m from −"+S.N+" to "+S.N+": largest error "+(e<0.1?"&lt; 0.1":e.toFixed(e<10?1:0))+" % of the wave's peak"+(e<1?' · <span class="ok">the sum matches</span>':" · raise N to close the gap");
+    $("errNote").innerHTML=(S.N===0?"Keeping only m = 0":"Keeping m from −"+S.N+" to "+S.N)+": largest error "+(e<0.1?"&lt; 0.1":e.toFixed(e<10?1:0))+" % of the wave's peak"+(e<1?' · <span class="ok">the sum matches</span>':" · raise N to close the gap");
     var need=lastNeeded(cRe,cIm);
     $("needNote").textContent="Bars above 0.001 stop at m = "+need+". Keeping N ≥ "+need+" reproduces the light on this ring.";
     var bt=""; for(var m=0;m<=need;m++){bt+="<span>m "+m+": "+Math.hypot(cRe[m+MMAX],cIm[m+MMAX]).toFixed(3)+"</span>";} $("barTable").innerHTML=bt;
@@ -575,24 +564,24 @@ details summary{cursor:pointer}
 
   function recompute(){
     S.x=kOf(S.lam)*S.rho*Math.sin(S.theta*Math.PI/180);
-    coefs(S.x,cRe,cIm); recon(); lineStatic(); bars(); notes(); frame(true);
+    coefs(S.x,cRe,cIm); recon(); lineStatic(); bars(); notes(); frame();
   }
-  function frame(force){drawSide(); drawTop(); lineFrame();}
+  function frame(){drawSide(); drawTop(); lineFrame();}
 
   function edgeNumbers(){
     var re=new Float64Array(2*MMAX+1), im=new Float64Array(2*MMAX+1), out=[];
     [800,650].forEach(function(l){coefs(kOf(l)*R,re,im); out.push(lastNeeded(re,im));});
-    $("edgeLine").innerHTML="<strong>Edge-on light takes the most.</strong> Up to about "+out[0]+" harmonics are present at 800 nm and "+out[1]+" at 650 nm, and each is a small, independent 2D solve.";
+    $("edgeLine").innerHTML="<strong>Edge-on light takes the most.</strong> Harmonics up to about m = "+out[0]+" are present at 800 nm and m = "+out[1]+" at 650 nm. Harmonic −m is the mirror image of m, so that is about "+(out[0]+1)+" and "+(out[1]+1)+" small, independent 2D solves.";
   }
 
   // controls
   function sync(){
     S.theta=+$("tilt").value; S.N=+$("nkeep").value; S.rho=+$("rho").value; S.lam=+$("lam").value;
-    $("tiltOut").textContent=S.theta+"°"+(S.theta===0?" face-on":S.theta===90?" edge-on":"");
+    $("tiltOut").textContent=S.theta+"°";
     $("nOut").textContent=S.N;
-    $("rhoOut").textContent=S.rho.toFixed(2)+" µm"+(S.rho>=3.9?" (edge)":"");
+    $("rhoOut").textContent=S.rho.toFixed(2)+" µm";
     [["tilt","tilt3"],["rho","rho3"],["nkeep","nkeep3"]].forEach(function(pr){$(pr[1]).value=$(pr[0]).value;});
-    $("tilt3Out").textContent=$("tiltOut").textContent; $("rho3Out").textContent=$("rhoOut").textContent; $("nkeep3Out").textContent=S.N;
+    $("tilt3Out").textContent=S.theta+"°"+(S.theta===0?" face-on":S.theta===90?" edge-on":""); $("rho3Out").textContent=S.rho.toFixed(2)+" µm"+(S.rho>=3.9?" (edge)":""); $("nkeep3Out").textContent=S.N;
     recompute();
   }
   ["tilt","nkeep","rho","lam"].forEach(function(id){$(id).addEventListener("input",sync);});
