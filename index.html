@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>One Slice, Any Tilt</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: one reading column of numbered steps (a real sequence); each step pairs short text with its figure; one control bar drives every figure. */
+:root{
+  --bg:#f3f4f6; --surface:#fdfdfc; --fg:#14171c; --muted:#525966; --faint:#858a94;
+  --grid:#e1e3e8; --axis:#c1c5cd; --line:rgba(20,23,28,.12);
+  --accent:#6250d6; --accent-soft:rgba(98,80,214,.12);
+  --pos:#e34948; --neg:#2a78d6; --mid:#efefec; --cell:#b85a55;
+  --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-head:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1115; --surface:#171a1f; --fg:#eef0f3; --muted:#b3b8c2; --faint:#80868f;
+    --grid:#2a2e35; --axis:#3c4149; --line:rgba(255,255,255,.12);
+    --accent:#9085e9; --accent-soft:rgba(144,133,233,.18);
+    --pos:#e66767; --neg:#3987e5; --mid:#383835; --cell:#d58a84; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1115; --surface:#171a1f; --fg:#eef0f3; --muted:#b3b8c2; --faint:#80868f;
+  --grid:#2a2e35; --axis:#3c4149; --line:rgba(255,255,255,.12);
+  --accent:#9085e9; --accent-soft:rgba(144,133,233,.18);
+  --pos:#e66767; --neg:#3987e5; --mid:#383835; --cell:#d58a84; color-scheme:dark;
+}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 72px}
+.eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+h1{font-family:var(--font-head);font-weight:600;font-size:clamp(30px,4.6vw,44px);line-height:1.08;letter-spacing:-.01em;margin:0 0 14px;text-wrap:balance}
+h2{font-family:var(--font-head);font-weight:600;font-size:clamp(21px,2.6vw,26px);line-height:1.2;margin:0;text-wrap:balance;display:flex;gap:12px;align-items:baseline}
+h2 .num{font-family:var(--font-mono);font-weight:500;font-size:14px;color:var(--accent)}
+p{margin:0;max-width:66ch}
+.lede{font-size:18px}
+.short{margin-top:18px;max-width:66ch;display:grid;gap:6px}
+.short b{font-family:var(--font-head);font-weight:600;font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.controls{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin-top:28px;padding-block:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 20px;align-items:end}
+.ctl{display:grid;gap:4px;min-width:0}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 20px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
+.ctl output{font-family:var(--font-mono);font-size:13px;color:var(--fg);white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--accent);margin:0}
+select,button{font:500 14px var(--font-body);color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 10px}
+button{cursor:pointer}
+select:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.step{margin-top:44px;display:grid;gap:14px}
+.fig{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px;display:grid;gap:10px;margin:4px 0 0}
+.fig h3{font:500 13px var(--font-mono);color:var(--muted);margin:0;letter-spacing:.02em}
+figcaption{font-size:14px;color:var(--muted);max-width:70ch}
+figcaption strong{color:var(--fg);font-weight:600}
+figcaption .fn{font-family:var(--font-mono);font-weight:500;font-size:13px}
+.views{display:flex;flex-wrap:wrap;gap:14px}
+.views .v{flex:1.55 1 320px;min-width:0;display:grid;gap:6px}
+.views .v.top{flex:1 1 240px}
+canvas{display:block;max-width:100%;border-radius:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.sw{width:22px;height:0;border-top:2px solid var(--fg)}
+.sw.acc{border-top-color:var(--accent)}
+.sw.bar{width:10px;height:10px;border:0;border-radius:2px;background:var(--accent)}
+.sw.bar.off{background:var(--axis)}
+.readout{font-family:var(--font-mono);font-size:13px;color:var(--fg)}
+.readout .ok{color:var(--fg);font-weight:500}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.scroll{overflow-x:auto}
+.scroll svg{min-width:640px}
+.tip{position:absolute;pointer-events:none;background:var(--fg);color:var(--bg);font:12px/1.45 var(--font-mono);padding:6px 8px;border-radius:4px;white-space:nowrap;z-index:3}
+ul{margin:0;padding-left:20px;max-width:66ch;display:grid;gap:10px}
+li strong{font-weight:600}
+.note{font-size:14px;color:var(--muted);max-width:70ch;border-top:1px solid var(--line);padding-top:12px}
+details{font-size:14px;color:var(--muted)}
+details summary{cursor:pointer}
+.bt{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:2px 12px;font:12px var(--font-mono);color:var(--fg);margin-top:8px;font-variant-numeric:tabular-nums}
+.math{display:grid;gap:8px;max-width:70ch}
+.math .tag{font:500 12px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0}
+.math p{font-size:15px}
+.eq{font-family:var(--font-mono);font-size:14px;line-height:1.7;background:var(--accent-soft);border-radius:6px;padding:10px 58px 10px 14px;overflow-x:auto;white-space:nowrap;max-width:100%;position:relative;counter-increment:eq}
+.wrap{counter-reset:eq}
+.eq.steps{counter-increment:none;padding-right:14px}
+.eq.steps::after{content:none}
+.derive{display:block}
+.derive summary{color:var(--accent);font-weight:500;font-size:15px}
+.derive[open]{display:grid;gap:8px}
+.derive p{color:var(--fg)}
+.eq::after{content:"(" counter(eq) ")";position:absolute;right:12px;top:10px;color:var(--muted);font-weight:500}
+.eq i,.math p i{font-family:var(--font-body);font-style:italic}
+.live{font-family:var(--font-mono);font-weight:500;color:var(--accent)}
+@media (max-width:640px){ .controls{position:static} }
+@media (prefers-reduced-motion: reduce){ *{scroll-behavior:auto} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Red blood cell scattering · how the solver works</p>
+    <h1>One slice, any tilt</h1>
+    <p class="lede">Seen face-on, the model red blood cell is a circle: its biconcave outline turned around its axis. Light can still arrive from any angle. This page shows why one 2D slice through the axis is enough to get the full 3D answer.</p>
+    <div class="short">
+      <b>Short answer</b>
+      <p>Walk around any ring that circles the cell's axis and the incoming light rises and falls in a pattern that repeats every turn. Any such pattern is a sum of simple ones: the same all the way round, up and down once per turn, twice per turn, and so on. A round cell answers each simple pattern with the same pattern, so each is solved on its own on the 2D slice. Adding the answers gives the 3D field. Tilting the light only changes how much of each simple pattern it contains.</p>
+    </div>
+  </header>
+
+  <div class="controls" role="group" aria-label="Settings for every figure on this page">
+    <div class="ctl"><label for="tilt">Light tilt from the axis, θ <output id="tiltOut" for="tilt">60°</output></label><input id="tilt" type="range" min="0" max="90" step="1" value="60"></div>
+    <div class="ctl"><label for="nkeep">Harmonics kept, N <output id="nOut" for="nkeep">20</output></label><input id="nkeep" type="range" min="0" max="80" step="1" value="20"></div>
+    <div class="ctl"><label for="rho">Ring radius, r <output id="rhoOut" for="rho">3.91 µm</output></label><input id="rho" type="range" min="0.5" max="3.91" step="0.01" value="3.91"></div>
+    <div class="ctl"><label for="lam">Wavelength in vacuum, λ</label><select id="lam"><option value="650">650 nm</option><option value="800" selected>800 nm</option><option value="1100">1100 nm</option><option value="1300">1300 nm</option></select></div>
+    <div class="ctl"><button id="play" type="button">Pause wave</button></div>
+  </div>
+
+  <section class="step" aria-labelledby="s1">
+    <h2 id="s1"><span class="num">1</span>The light meets a ring</h2>
+    <p>Figure 1, left: the cell cut through its axis, with the incoming light's crests (red) and troughs (blue) moving across it. Right: looking straight down the axis at the cell's mid-height, where the ring sits. Set the tilt to 0° and the whole ring rises and falls together. Tilt toward 90° and the crests sweep across the ring, so different points on it are at different stages of the wave.</p>
+    <div class="math">
+      <p class="tag">In symbols</p>
+      <p>Use coordinates around the cell's axis: <i>r</i> (distance from the axis), <i>φ</i> (angle around it) and <i>z</i> (height). These are drawn in violet in the two views of Figure 1, together with the tilt <i>θ</i> and the direction <i>x</i> that the light leans toward. In plasma the wavenumber is <i>k</i> = 2π<i>n</i>/<i>λ</i>. The red and blue stripes in both views of Figure 1 are the plane wave, tilted by <i>θ</i> from the axis:</p>
+      <div class="eq"><i>E</i><sub>in</sub> = <i>E</i><sub>0</sub> · exp[ i <i>k</i> ( <i>x</i> sin <i>θ</i> − <i>z</i> cos <i>θ</i> ) ] · e<sup>−i<i>ωt</i></sup></div>
+      <p><i>E</i><sub>0</sub> is the wave's amplitude and e<sup>−i<i>ωt</i></sup> is its oscillation in time. Both are the same everywhere, so they ride along unchanged. The figures on this page set <i>E</i><sub>0</sub> = 1, so the wave's peak is 1.</p>
+      <p>A point on the ring sits at <i>x</i> = <i>r</i> cos <i>φ</i>. Put that into equation (1), and the wave as the ring sees it is</p>
+      
+      <div class="eq"><i>E</i><sub>in</sub> = <i>E</i><sub>0</sub> e<sup>−i<i>ωt</i></sup> · exp(−i <i>k z</i> cos <i>θ</i>) · exp( i <i>a</i> cos <i>φ</i> ),&nbsp;&nbsp;&nbsp;<i>a</i> = <i>k r</i> sin <i>θ</i></div>
+      <details class="derive"><summary>Show how equation (2) follows from equation (1)</summary>
+        <p>The sum inside the exponent becomes a product of two exponentials, because exp(<i>A</i> + <i>B</i>) = exp(<i>A</i>) · exp(<i>B</i>):</p>
+        <div class="eq steps">exp[ i <i>k</i> ( <i>x</i> sin <i>θ</i> − <i>z</i> cos <i>θ</i> ) ]<br>&nbsp;&nbsp;= exp( i <i>k x</i> sin <i>θ</i> ) · exp( −i <i>k z</i> cos <i>θ</i> )&nbsp;&nbsp;&nbsp;&nbsp;split the exponent<br>&nbsp;&nbsp;= exp( i <i>k r</i> sin <i>θ</i> cos <i>φ</i> ) · exp( −i <i>k z</i> cos <i>θ</i> )&nbsp;&nbsp;&nbsp;&nbsp;on the ring, <i>x</i> = <i>r</i> cos <i>φ</i><br>&nbsp;&nbsp;= exp( i <i>a</i> cos <i>φ</i> ) · exp( −i <i>k z</i> cos <i>θ</i> )&nbsp;&nbsp;&nbsp;&nbsp;with <i>a</i> = <i>k r</i> sin <i>θ</i></div>
+        <p>The constant factors <i>E</i><sub>0</sub> and e<sup>−i<i>ωt</i></sup> multiply through unchanged, which gives equation (2).</p>
+      </details>
+      <p>The factors in front have no <i>φ</i> in them, so they are the same at every point of a ring. In equation (2), all the variation around the ring is in exp(i <i>a</i> cos <i>φ</i>). The number <i>a</i> is half the phase the wave gains crossing the ring, so <i>a</i>/π is the count of crests across the ring in the top view of Figure 1. With the sliders as set, <span class="live aNow"></span>. At 0° tilt, <i>a</i> = 0 and the ring is all in step.</p>
+    </div>
+    <figure class="fig">
+      <div class="views">
+        <div class="v"><h3>Side view: cut through the axis</h3><canvas id="side" role="img" aria-label="Side view of the cell with tilted wave crests"></canvas></div>
+        <div class="v top"><h3>Top view: down the axis, at the ring</h3><canvas id="top" role="img" aria-label="Top view of the ring with the wave crossing it"></canvas></div>
+      </div>
+      <figcaption><strong class="fn">Figure 1.</strong> <span id="crestNote"></span></figcaption>
+    </figure>
+  </section>
+
+  <section class="step" aria-labelledby="s2">
+    <h2 id="s2"><span class="num">2</span>Walk once around the ring</h2>
+    <p>Equation (2) is the light's field at each point of the ring. Figure 2 plots it going once around (0° is the side the light is heading toward; 90° is the top of the ring in Figure 1's top view). The black line in Figure 2 is the light's real field. The violet line in Figure 2 adds up the simple patterns from m = −N to N. Raise N with the slider until the violet line sits on the black one. Hover Figure 2 to see that point marked on the ring in Figure 1.</p>
+    <div class="math">
+      <p class="tag">In symbols</p>
+      <p>Anything that repeats once per turn is a sum of harmonics e<sup>i<i>mφ</i></sup> (a Fourier series). Pattern <i>m</i> goes up and down <i>m</i> times per turn. Here <i>f</i>(<i>φ</i>) stands for any pattern around the ring:</p>
+      <div class="eq"><i>f</i>(<i>φ</i>) = Σ<sub><i>m</i></sub> <i>c<sub>m</sub></i> e<sup>i<i>mφ</i></sup>,&nbsp;&nbsp;&nbsp;<i>c<sub>m</sub></i> = (1/2π) ∫ <i>f</i>(<i>φ</i>) e<sup>−i<i>mφ</i></sup> d<i>φ</i></div>
+      <p>For the wave on the ring, equation (2), the sum is known exactly, with <i>J<sub>m</sub></i> the Bessel function of order <i>m</i>:</p>
+      <div class="eq">exp( i <i>a</i> cos <i>φ</i> ) = Σ<sub><i>m</i> = −∞…∞</sub> i<sup><i>m</i></sup> <i>J<sub>m</sub></i>(<i>a</i>) e<sup>i<i>mφ</i></sup></div>
+      <details class="derive"><summary>Show where equation (4) comes from</summary>
+        <p>Equation (3) says how to find the amount of each harmonic: multiply the pattern <i>f</i>(<i>φ</i>) by e<sup>−i<i>mφ</i></sup> and average once around the ring. For us the pattern is the wave in equation (2), so <i>f</i>(<i>φ</i>) = exp( i <i>a</i> cos <i>φ</i> ):</p>
+        <div class="eq steps"><i>c<sub>m</sub></i> = (1/2π) ∫ <i>f</i>(<i>φ</i>) e<sup>−i<i>mφ</i></sup> d<i>φ</i><br>&nbsp;&nbsp;&nbsp;= (1/2π) ∫ exp( i <i>a</i> cos <i>φ</i> ) e<sup>−i<i>mφ</i></sup> d<i>φ</i>&nbsp;&nbsp;&nbsp;&nbsp;put in <i>f</i>(<i>φ</i>) = exp( i <i>a</i> cos <i>φ</i> )<br>&nbsp;&nbsp;&nbsp;= i<sup><i>m</i></sup> <i>J<sub>m</sub></i>(<i>a</i>)&nbsp;&nbsp;&nbsp;&nbsp;the definition of <i>J<sub>m</sub></i></div>
+        <p>The last line is not a calculation. This integral is one of the standard definitions of the Bessel function <i>J<sub>m</sub></i>, in the same way that sine and cosine are defined rather than computed. Putting these <i>c<sub>m</sub></i> into equation (3) gives equation (4). In textbooks and tables the result is listed as the Jacobi–Anger identity.</p>
+      </details>
+      <p>In Figure 2, the black line is the left side of equation (4) (its real part, moving in time). The violet line is the right side of (4) with the sum cut off at |<i>m</i>| ≤ <i>N</i>.</p>
+    </div>
+    <figure class="fig" id="lineFig">
+      <div class="legend"><span><i class="sw"></i>light's field on the ring</span><span><i class="sw acc"></i>sum of the kept harmonics</span></div>
+      <svg id="lineChart" viewBox="0 0 720 250" role="img" aria-label="Field around the ring and its harmonic sum"></svg>
+      <figcaption><strong class="fn">Figure 2.</strong> The light's field around the ring (black) and the sum of the kept harmonics (violet). <span class="readout" id="errNote"></span></figcaption>
+    </figure>
+  </section>
+
+  <section class="step" aria-labelledby="s3">
+    <h2 id="s3"><span class="num">3</span>The recipe: how much of each harmonic</h2>
+    <p>Each bar in Figure 3 is one simple pattern around the ring. m = 0 is the same all the way round, m = 1 goes up and down once per turn, m = 2 twice, and so on. The bar's height is how much of that pattern the tilted light contains. Patterns m and −m are mirror images of equal size, so only m ≥ 0 is drawn. Violet bars are the ones being kept.</p>
+    <details class="derive"><summary>Show what the first few harmonics look like around the ring</summary>
+      <div class="scroll"><svg id="harm" viewBox="0 0 760 372" role="img" aria-label="The patterns of harmonics 0, 1, 2, 3 and 6 around the ring"></svg></div>
+      <p>Each row is one harmonic. On the left is its pattern on the ring, seen from above as in Figure 1 (red up, blue down). On the right is the same pattern unrolled, going once around from 0° to 360°. Harmonic <i>m</i> is cos <i>mφ</i>: it goes up and down <i>m</i> times per turn. The tilted light in Figure 2 is a mix of these, in the amounts shown by the bars in Figure 3.</p>
+    </details>
+    <p>The bars stop shortly past m = k·r·sin θ (the dashed line in Figure 3). Around the ring, the wave's phase swings by at most that many radians, so it cannot wiggle faster than that. Face-on (θ = 0) only m = 0 is present.</p>
+    <div class="math">
+      <p class="tag">In symbols</p>
+      <p>From equation (4), the amount of harmonic <i>m</i> is <i>c<sub>m</sub></i> = i<sup><i>m</i></sup> <i>J<sub>m</sub></i>(<i>a</i>). Each bar's height is its size:</p>
+      <div class="eq">bar <i>m</i> = | <i>J<sub>m</sub></i>(<i>a</i>) |,&nbsp;&nbsp;&nbsp;<i>a</i> = <i>k r</i> sin <i>θ</i></div>
+      <p>Two facts about Bessel functions explain all of Figure 3. First, <i>J</i><sub>0</sub>(0) = 1 and every other <i>J<sub>m</sub></i>(0) = 0, so face-on light has one bar. Second, <i>J<sub>m</sub></i>(<i>a</i>) falls off very fast once <i>m</i> passes <i>a</i>, so the bars stop just beyond the dashed line in Figure 3 at <i>m</i> = <i>a</i>. With the sliders as set, <span class="live aNow"></span>.</p>
+    </div>
+    <figure class="fig" id="barFig">
+      <div class="mini" role="group" aria-label="Settings for Figure 3">
+        <div class="ctl"><label for="tilt3">Light tilt from the axis, θ <output id="tilt3Out" for="tilt3"></output></label><input id="tilt3" type="range" min="0" max="90" step="1" value="60"></div>
+        <div class="ctl"><label for="rho3">Ring radius, r <output id="rho3Out" for="rho3"></output></label><input id="rho3" type="range" min="0.5" max="3.91" step="0.01" value="3.91"></div>
+        <div class="ctl"><label for="nkeep3">Harmonics kept, N <output id="nkeep3Out" for="nkeep3"></output></label><input id="nkeep3" type="range" min="0" max="80" step="1" value="20"></div>
+      </div>
+      <div class="legend"><span><i class="sw bar"></i>kept (m ≤ N)</span><span><i class="sw bar off"></i>not kept</span></div>
+      <svg id="barChart" viewBox="0 0 720 230" role="img" aria-label="Size of each harmonic in the tilted light"></svg>
+      <figcaption><strong class="fn">Figure 3.</strong> How much of each harmonic the tilted light contains. The sliders above the bars are the same ones as at the top of the page. <span class="readout" id="needNote"></span></figcaption>
+      <details><summary>Bar sizes as numbers</summary><div class="bt" id="barTable"></div></details>
+    </figure>
+  </section>
+
+  <section class="step" aria-labelledby="s4">
+    <h2 id="s4"><span class="num">4</span>Why each harmonic is its own 2D problem</h2>
+    <p><strong>Symmetry decides much about the scattered light.</strong> A pattern that goes up and down three times per turn scatters into light that goes up and down three times per turn. The equations below show this.</p>
+    <p>The equations are also linear, so a mix of harmonics scatters into the sum of each harmonic's scattered light.</p>
+    <p>So for each harmonic, how the scattered light varies around the axis is already settled: it matches the incoming harmonic. What is left to solve is how it varies with distance from the axis and with height. That is the 2D slice.</p>
+    <div class="math">
+      <p class="tag">In symbols</p>
+      <p>The field obeys Maxwell's equation at one frequency, with <i>k</i><sub>0</sub> = 2π/<i>λ</i> and <i>ε</i> = <i>n</i>² (the refractive index squared). For the round cell, <i>ε</i> depends on <i>r</i> and <i>z</i> but not on <i>φ</i>:</p>
+      <div class="eq">∇×∇×<b>E</b> − <i>k</i><sub>0</sub>² <i>ε</i>(<i>r</i>, <i>z</i>) <b>E</b> = source from the incoming wave</div>
+      <p>Write the unknown field in equation (6) as a sum of harmonics, each with its own slice function <b>E</b><sub><i>m</i></sub>(<i>r</i>, <i>z</i>):</p>
+      <div class="eq"><b>E</b>(<i>r</i>, <i>φ</i>, <i>z</i>) = Σ<sub><i>m</i></sub> <b>E</b><sub><i>m</i></sub>(<i>r</i>, <i>z</i>) e<sup>i<i>mφ</i></sup></div>
+      <p>Only the angle <i>φ</i> separates off. The slice function <b>E</b><sub><i>m</i></sub>(<i>r</i>, <i>z</i>) is different for each <i>m</i>, and inside it <i>r</i> and <i>z</i> do not separate from each other, because the cell's outline ties them together. That is why each slice needs its own numerical solve.</p>
+      <p>Putting the sum in equation (7) into equation (6) gives a separate equation for each harmonic <i>m</i>, with only <i>r</i> and <i>z</i> left in it:</p>
+      <div class="eq"><i>L<sub>m</sub></i> <b>E</b><sub><i>m</i></sub>(<i>r</i>, <i>z</i>) = <b>S</b><sub><i>m</i></sub>(<i>r</i>, <i>z</i>)&nbsp;&nbsp;&nbsp;(<i>L<sub>m</sub></i> = the curl-curl with ∂/∂<i>φ</i> → i<i>m</i>)</div>
+      <details class="derive"><summary>Show why equation (6) splits into one equation per harmonic</summary>
+        <p>Now put the sum in equation (7) into equation (6). Two things act on each term of the sum: the curl-curl, and multiplication by <i>ε</i>.</p>
+        <p>The curl contains ∂/∂<i>φ</i>. Acting on e<sup>i<i>mφ</i></sup>, that gives back the same e<sup>i<i>mφ</i></sup> times a factor i<i>m</i>. Multiplying by <i>ε</i>(<i>r</i>, <i>z</i>) does not change e<sup>i<i>mφ</i></sup> either, because <i>ε</i> has no <i>φ</i> in it. So the term for harmonic <i>m</i> goes in multiplied by e<sup>i<i>mφ</i></sup> and comes out still multiplied by e<sup>i<i>mφ</i></sup>. Neither operation turns it into a different harmonic.</p>
+        <p>Equation (6) is then a sum of pieces, one for each <i>m</i>, each multiplied by its own e<sup>i<i>mφ</i></sup>. The source on the right splits the same way (step 3). Pieces with different <i>m</i> cannot cancel each other all the way around the ring, so each piece has to balance by itself.</p>
+        <p>That balance, for harmonic <i>m</i>, is equation (8).</p>
+      </details>
+      <p>Figure 4 draws equation (7) term by term. The ring on top of each column is the known factor e<sup>i<i>mφ</i></sup>. The box underneath is the slice, where equation (8) is solved for <b>E</b><sub><i>m</i></sub>(<i>r</i>, <i>z</i>); it has three components (<i>E<sub>r</sub></i>, <i>E<sub>φ</sub></i>, <i>E<sub>z</sub></i>). The source <b>S</b><sub><i>m</i></sub> is the bar from Figure 3: it carries i<sup><i>m</i></sup> <i>J<sub>m</sub></i>(<i>k r</i> sin <i>θ</i>).</p>
+    </div>
+    <figure class="fig">
+      <div class="scroll"><svg id="diag" viewBox="0 0 760 320" role="img" aria-label="Each harmonic is solved on its own slice, then added up"></svg></div>
+      <figcaption><strong class="fn">Figure 4.</strong> <strong>Equation (7) as a picture.</strong> Each term is a known pattern around the axis (the ring; red up, blue down) times an unknown field on the slice (the box). The box is the same every time: half the side view in Figure 1, with the cell's axis on its left edge (dashed) and an absorbing layer on the other three edges (grey). The field on it, <b>E</b><sub><i>m</i></sub>(<i>r</i>, <i>z</i>), is different for each harmonic. The question mark marks it as the unknown. The solver finds it from equation (8): one 2D solve per harmonic, and that one solve serves every direction of the light.</figcaption>
+    </figure>
+  </section>
+
+  <section class="step" aria-labelledby="s5">
+    <h2 id="s5"><span class="num">5</span>What this means for the red blood cell runs</h2>
+    <p>These are consequences of steps 1 to 4 for the planned red blood cell simulations. They are facts about the cost, not steps to carry out.</p>
+    <ul id="runs">
+      <li><strong>Face-on light takes one 2D solve.</strong> Only one harmonic is present (Figure 3 with the tilt at 0°).</li>
+      <li id="edgeLine"><strong>Edge-on light takes the most.</strong> Many harmonics are present, and each is a small, independent 2D solve.</li>
+      <li><strong>The hard part of each solve is done once, whatever the tilt.</strong> Tilting the light relative to the cell does not bring in new kinds of harmonics. It changes how much of each one the light contains (Figure 3). The costly part of solving a harmonic depends only on the cell, so it is done once per harmonic. For each new tilt, the solver takes the new amounts and finishes each harmonic quickly. This is what makes averaging over orientations cheap.</li>
+      <li><strong>The limit: the cell must be round seen face-on.</strong> A swollen, cup-shaped cell still is. Oval, spiky or bent cells, or cells touching each other, need the full 3D model.</li>
+    </ul>
+    <div class="math">
+      <p class="tag">In symbols</p>
+      <p>Adding the solved harmonics back, equation (7), gives the field everywhere. The tilt <i>θ</i> appears only in the source, never in the operator:</p>
+      <div class="eq"><i>L<sub>m</sub></i> has no <i>θ</i>;&nbsp;&nbsp;&nbsp;<b>S</b><sub><i>m</i></sub> ∝ i<sup><i>m</i></sup> <i>J<sub>m</sub></i>(<i>k r</i> sin <i>θ</i>) e<sup>−i<i>k z</i> cos <i>θ</i></sup></div>
+      <p>So each <i>L<sub>m</sub></i> in equation (8) is factored once, and every tilt and polarization is one more right-hand side. For the polarization shift in the note below: a field along a fixed direction <b>ŷ</b> is <b>ŷ</b> = sin <i>φ</i> <b>r̂</b> + cos <i>φ</i> <b>φ̂</b>, and sin <i>φ</i>, cos <i>φ</i> are made of e<sup>±i<i>φ</i></sup>, which moves every <i>m</i> by ±1.</p>
+    </div>
+    <p class="note">Figures 1 to 3 follow one fixed direction of the electric field. The solver splits the field into parts pointing along, around and outward from the axis, and those directions turn as you walk around the ring. That shifts each harmonic number by one: what these figures call m = 0 for face-on light, the solver labels m = ±1. It is still a single 2D solve, and nothing else changes. Wave numbers use the plasma's refractive index, 1.345; the cell outline is Evans and Fung's (diameter 7.82 µm).</p>
+  </section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var NP=1.345, R=3.91, C0=0.81, C2=7.83, C4=-4.39;
+  var NS=512, MMAX=80, NPH=361, TAU=2*Math.PI;
+  function $(id){return document.getElementById(id);}
+  var S={theta:60,N:20,lam:800,rho:3.91,t:0,playing:true,hoverPhi:null,x:0,err:0,maxAbs:1,hoverM:null};
+  S.playing=!window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Evans-Fung half-thickness profile, parametrised so the rim is smooth
+  var prof=[];
+  for(var i=0;i<=120;i++){var tt=i/120*Math.PI/2, sn=Math.sin(tt), u=sn*sn; prof.push([R*sn,0.5*Math.cos(tt)*(C0+C2*u+C4*u*u)]);}
+
+  var CT=new Float64Array(NS), ST=new Float64Array(NS);
+  for(var j=0;j<NS;j++){CT[j]=Math.cos(TAU*j/NS); ST[j]=Math.sin(TAU*j/NS);}
+  var cRe=new Float64Array(2*MMAX+1), cIm=new Float64Array(2*MMAX+1);
+  function kOf(lam){return TAU*NP/(lam/1000);}
+
+  // harmonic content of exp(i x cos phi) around the ring (equals i^m J_m(x))
+  function coefs(x,outRe,outIm){
+    var ur=new Float64Array(NS), ui=new Float64Array(NS), j, m;
+    for(j=0;j<NS;j++){var p=x*CT[j]; ur[j]=Math.cos(p); ui[j]=Math.sin(p);}
+    for(m=-MMAX;m<=MMAX;m++){
+      var sr=0, si=0;
+      for(j=0;j<NS;j++){var idx=(((-m*j)%NS)+NS)%NS, ca=CT[idx], sa=ST[idx]; sr+=ur[j]*ca-ui[j]*sa; si+=ur[j]*sa+ui[j]*ca;}
+      outRe[m+MMAX]=sr/NS; outIm[m+MMAX]=si/NS;
+    }
+  }
+  function lastNeeded(re,im){for(var m=MMAX;m>=0;m--){if(Math.hypot(re[m+MMAX],im[m+MMAX])>1e-3)return m;}return 0;}
+
+  var PH=new Float64Array(NPH), exRe=new Float64Array(NPH), exIm=new Float64Array(NPH), rcRe=new Float64Array(NPH), rcIm=new Float64Array(NPH);
+  for(var p0=0;p0<NPH;p0++)PH[p0]=TAU*p0/(NPH-1);
+  function recon(){
+    var maxErr=0, maxAbs=0;
+    for(var p=0;p<NPH;p++){
+      var ph=PH[p], a=S.x*Math.cos(ph);
+      exRe[p]=Math.cos(a); exIm[p]=Math.sin(a);
+      var sr=0, si=0;
+      for(var m=-S.N;m<=S.N;m++){var b=m*ph, ca=Math.cos(b), sa=Math.sin(b), cr=cRe[m+MMAX], ci=cIm[m+MMAX]; sr+=cr*ca-ci*sa; si+=cr*sa+ci*ca;}
+      rcRe[p]=sr; rcIm[p]=si;
+      maxErr=Math.max(maxErr,Math.hypot(sr-exRe[p],si-exIm[p])); maxAbs=Math.max(maxAbs,Math.hypot(sr,si));
+    }
+    S.err=maxErr; S.maxAbs=Math.max(1,maxAbs);
+  }
+
+  // theme tokens
+  var C={}, LUT=new Uint8ClampedArray(256*3);
+  function rgb(h){h=h.replace("#","").trim(); if(h.length===3)h=h.split("").map(function(c){return c+c;}).join(""); return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+  function readTokens(){
+    var cs=getComputedStyle(document.documentElement);
+    ["fg","muted","faint","surface","bg","grid","axis","accent","pos","neg","mid","cell"].forEach(function(n){C[n]=cs.getPropertyValue("--"+n).trim();});
+    C.mono=cs.getPropertyValue("--font-mono").trim();
+    var pp=rgb(C.pos), nn=rgb(C.neg), mm=rgb(C.mid);
+    for(var i=0;i<256;i++){var v=(i/255*2-1)*0.82, a=Math.abs(v), e=v>=0?pp:nn; for(var k=0;k<3;k++)LUT[i*3+k]=Math.round(mm[k]+(e[k]-mm[k])*a);}
+  }
+
+  // canvases
+  function View(id,aspect){this.cv=$(id); this.aspect=aspect; this.ctx=this.cv.getContext("2d");}
+  View.prototype.resize=function(){
+    var w=Math.max(200,this.cv.parentElement.clientWidth), h=Math.round(w*this.aspect), dpr=Math.min(2,window.devicePixelRatio||1);
+    this.w=w; this.h=h; this.cv.width=Math.round(w*dpr); this.cv.height=Math.round(h*dpr);
+    this.cv.style.width=w+"px"; this.cv.style.height=h+"px"; this.ctx.setTransform(dpr,0,0,dpr,0,0);
+  };
+  View.prototype.field=function(xmin,xmax,ymin,ymax,f){
+    var w2=Math.max(60,Math.round(this.w/2)), h2=Math.max(40,Math.round(this.h/2));
+    if(!this.off||this.off.width!==w2||this.off.height!==h2){this.off=document.createElement("canvas"); this.off.width=w2; this.off.height=h2; this.octx=this.off.getContext("2d"); this.img=this.octx.createImageData(w2,h2);}
+    var d=this.img.data, q=0;
+    for(var j=0;j<h2;j++){var y=ymax-(j+0.5)/h2*(ymax-ymin);
+      for(var i=0;i<w2;i++){var x=xmin+(i+0.5)/w2*(xmax-xmin), v=f(x,y), li=Math.max(0,Math.min(255,Math.round((v+1)*127.5)))*3; d[q]=LUT[li]; d[q+1]=LUT[li+1]; d[q+2]=LUT[li+2]; d[q+3]=255; q+=4;}}
+    this.octx.putImageData(this.img,0,0);
+    this.ctx.imageSmoothingEnabled=true; this.ctx.drawImage(this.off,0,0,this.w,this.h);
+  };
+  var side=new View("side",0.62), top=new View("top",1);
+
+  function label(ctx,txt,x,y,align,col,sym){
+    ctx.font=sym?"italic 600 17px Georgia,'Times New Roman',serif":"500 11px "+(C.mono||"monospace");
+    ctx.textAlign=align||"left"; ctx.textBaseline="middle";
+    ctx.lineWidth=4; ctx.strokeStyle=C.surface; ctx.strokeText(txt,x,y);
+    ctx.fillStyle=col||C.fg; ctx.fillText(txt,x,y);
+  }
+  function arrow(ctx,x0,y0,x1,y1){
+    var a=Math.atan2(y1-y0,x1-x0), hl=9;
+    [[C.surface,5],[C.fg,2.2]].forEach(function(st){
+      ctx.strokeStyle=st[0]; ctx.lineWidth=st[1]; ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1);
+      ctx.moveTo(x1,y1); ctx.lineTo(x1-hl*Math.cos(a-0.45),y1-hl*Math.sin(a-0.45));
+      ctx.moveTo(x1,y1); ctx.lineTo(x1-hl*Math.cos(a+0.45),y1-hl*Math.sin(a+0.45)); ctx.stroke();
+    });
+  }
+
+  function drawSide(){
+    var V=side, ctx=V.ctx, k=kOf(S.lam), th=S.theta*Math.PI/180, s=Math.sin(th), c=Math.cos(th), wt=S.t;
+    var xmin=-5.6, xmax=5.6, zmax=11.2*V.h/V.w/2, zmin=-zmax;
+    V.field(xmin,xmax,zmin,zmax,function(x,z){return Math.cos(k*(s*x-c*z)-wt);});
+    function X(x){return (x-xmin)/(xmax-xmin)*V.w;} function Y(z){return (zmax-z)/(zmax-zmin)*V.h;}
+    var n=prof.length-1, i;
+    ctx.beginPath();
+    for(i=0;i<=n;i++)ctx.lineTo(X(prof[i][0]),Y(prof[i][1]));
+    for(i=n;i>=0;i--)ctx.lineTo(X(prof[i][0]),Y(-prof[i][1]));
+    for(i=0;i<=n;i++)ctx.lineTo(X(-prof[i][0]),Y(-prof[i][1]));
+    for(i=n;i>=0;i--)ctx.lineTo(X(-prof[i][0]),Y(prof[i][1]));
+    ctx.closePath(); ctx.globalAlpha=0.3; ctx.fillStyle=C.cell; ctx.fill(); ctx.globalAlpha=1;
+    ctx.lineWidth=1.6; ctx.strokeStyle=C.fg; ctx.stroke();
+    ctx.setLineDash([4,4]); ctx.lineWidth=1.2; ctx.strokeStyle=C.fg; ctx.globalAlpha=0.55;
+    ctx.beginPath(); ctx.moveTo(X(0),Y(zmax)); ctx.lineTo(X(0),Y(zmin)); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha=1;
+    label(ctx,"axis",X(0)+6,Y(zmin)-10,"left");
+    arrow(ctx,X(0),Y(zmax-1.35),X(0),Y(zmax-0.3));
+    label(ctx,"z",X(0)+12,Y(zmax-0.5),"center",C.accent,true);
+    ctx.strokeStyle=C.accent; ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(X(0),Y(0)); ctx.lineTo(X(S.rho),Y(0)); ctx.stroke();
+    label(ctx,"r",X(S.rho/2),Y(0)-12,"center",C.accent,true);
+    [S.rho,-S.rho].forEach(function(xr){ctx.beginPath(); ctx.arc(X(xr),Y(0),5,0,TAU); ctx.fillStyle=C.fg; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle=C.surface; ctx.stroke();});
+    label(ctx,"ring, seen edge-on",X(S.rho)+8 > V.w-110 ? X(S.rho)-8 : X(S.rho)+8,Y(0)-14,X(S.rho)+8 > V.w-110 ? "right":"left");
+    var ax=-4.3, az=zmax-1.25, L=0.8;
+    arrow(ctx,X(ax-s*L),Y(az+c*L),X(ax+s*L),Y(az-c*L));
+    label(ctx,"light",X(ax+s*L)+10,Y(az-c*L)+10,"left");
+    var tx0=X(ax-s*L), ty0=Y(az+c*L);
+    ctx.setLineDash([3,3]); ctx.lineWidth=1.2; ctx.strokeStyle=C.fg; ctx.beginPath(); ctx.moveTo(tx0,ty0); ctx.lineTo(tx0,ty0+44); ctx.stroke(); ctx.setLineDash([]);
+    if(S.theta>=4){
+      ctx.strokeStyle=C.accent; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(tx0,ty0,26,Math.PI/2-th,Math.PI/2); ctx.stroke();
+      var am=Math.PI/2-th/2; label(ctx,"θ",tx0+40*Math.cos(am),ty0+40*Math.sin(am),"center",C.accent,true);
+    } else { label(ctx,"θ = 0",tx0+26,ty0+30,"center",C.accent,true); }
+    ctx.lineWidth=2; ctx.strokeStyle=C.fg; ctx.beginPath(); ctx.moveTo(X(4.3),Y(zmin+0.4)); ctx.lineTo(X(5.3),Y(zmin+0.4)); ctx.stroke();
+    label(ctx,"1 µm",X(4.8),Y(zmin+0.4)-11,"center");
+  }
+
+  function drawTop(){
+    var V=top, ctx=V.ctx, k=kOf(S.lam), th=S.theta*Math.PI/180, s=Math.sin(th), wt=S.t;
+    var lo=-4.8, hi=4.8;
+    V.field(lo,hi,lo,hi,function(x){return Math.cos(k*s*x-wt);});
+    function X(x){return (x-lo)/(hi-lo)*V.w;} function Y(y){return (hi-y)/(hi-lo)*V.h;}
+    var sc=V.w/(hi-lo);
+    ctx.beginPath(); ctx.arc(X(0),Y(0),R*sc,0,TAU); ctx.globalAlpha=0.22; ctx.fillStyle=C.cell; ctx.fill(); ctx.globalAlpha=1; ctx.lineWidth=1.4; ctx.strokeStyle=C.fg; ctx.stroke();
+    ctx.beginPath(); ctx.arc(X(0),Y(0),S.rho*sc,0,TAU); ctx.lineWidth=6; ctx.strokeStyle=C.surface; ctx.stroke(); ctx.lineWidth=2.6; ctx.strokeStyle=C.fg; ctx.stroke();
+    ctx.beginPath(); ctx.arc(X(0),Y(0),3,0,TAU); ctx.fillStyle=C.fg; ctx.fill();
+    label(ctx,"axis",X(0),Y(0)+13,"center");
+    var rr=S.rho*sc;
+    label(ctx,"0°",X(0)+rr+(rr>V.w*0.4?-16:14),Y(0),"center");
+    label(ctx,"90°",X(0),Y(0)-rr+(rr>V.w*0.4?16:-12),"center");
+    var pf=S.hoverPhi!==null?S.hoverPhi:0.7, px=X(S.rho*Math.cos(pf)), py=Y(S.rho*Math.sin(pf));
+    ctx.setLineDash([3,3]); ctx.lineWidth=1.2; ctx.strokeStyle=C.fg; ctx.beginPath(); ctx.moveTo(X(0),Y(0)); ctx.lineTo(X(hi-0.2),Y(0)); ctx.stroke(); ctx.setLineDash([]);
+    label(ctx,"x",X(hi-0.3),Y(0)+14,"center",C.fg,true);
+    ctx.strokeStyle=C.accent; ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(X(0),Y(0)); ctx.lineTo(px,py); ctx.stroke();
+    ctx.lineWidth=2; ctx.beginPath(); ctx.arc(X(0),Y(0),26,0,-pf,true); ctx.stroke();
+    label(ctx,"r",X(0.6*S.rho*Math.cos(pf))-11*Math.sin(pf),Y(0.6*S.rho*Math.sin(pf))-11*Math.cos(pf),"center",C.accent,true);
+    label(ctx,"φ",X(0)+42*Math.cos(pf/2),Y(0)-42*Math.sin(pf/2),"center",C.accent,true);
+    ctx.beginPath(); ctx.arc(px,py,5,0,TAU); ctx.fillStyle=C.accent; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle=C.surface; ctx.stroke();
+    if(S.hoverPhi!==null){var hx=X(S.rho*Math.cos(S.hoverPhi)), hy=Y(S.rho*Math.sin(S.hoverPhi)); ctx.beginPath(); ctx.arc(hx,hy,7,0,TAU); ctx.fillStyle=C.accent; ctx.fill(); ctx.lineWidth=2.5; ctx.strokeStyle=C.surface; ctx.stroke();}
+    if(S.theta<3){
+      var cx=X(lo+0.75), cy=Y(hi-0.6);
+      ctx.beginPath(); ctx.arc(cx,cy,9,0,TAU); ctx.lineWidth=5; ctx.strokeStyle=C.surface; ctx.stroke(); ctx.lineWidth=2; ctx.strokeStyle=C.fg; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx-6,cy-6); ctx.lineTo(cx+6,cy+6); ctx.moveTo(cx+6,cy-6); ctx.lineTo(cx-6,cy+6); ctx.stroke();
+      label(ctx,"light going into the page",cx+16,cy,"left");
+    } else {
+      arrow(ctx,X(lo+0.4),Y(hi-0.6),X(lo+1.6),Y(hi-0.6));
+      label(ctx,"light, seen from above",X(lo+1.85),Y(hi-0.6),"left");
+    }
+  }
+
+  // line chart
+  var LW=720, LH=250, LML=50, LMR=14, LMT=14, LMB=36, lineState={};
+  var NSVG="http://www.w3.org/2000/svg";
+  function el(tag,attrs,parent){var e=document.createElementNS(NSVG,tag); for(var a in attrs)e.setAttribute(a,attrs[a]); if(parent)parent.appendChild(e); return e;}
+  function lineStatic(){
+    var svg=$("lineChart"); svg.innerHTML="";
+    var ymax=Math.max(1.2,Math.ceil(S.maxAbs*2+1e-9)/2);
+    lineState.ymax=ymax;
+    var X=function(ph){return LML+ph/TAU*(LW-LML-LMR);}, Y=function(v){return LMT+(ymax-v)/(2*ymax)*(LH-LMT-LMB);};
+    lineState.X=X; lineState.Y=Y;
+    var g=el("g",{},svg), ticks=[-1,0,1]; if(ymax>=2){ticks=[-2,-1,0,1,2];}
+    ticks.forEach(function(v){if(Math.abs(v)>ymax)return; el("line",{x1:LML,x2:LW-LMR,y1:Y(v),y2:Y(v),style:"stroke:var("+(v===0?"--axis":"--grid")+");stroke-width:1"},g);
+      var t=el("text",{x:LML-8,y:Y(v)+4,"text-anchor":"end",style:"fill:var(--muted);font:12px var(--font-mono)"},g); t.textContent=v;});
+    [0,90,180,270,360].forEach(function(d){var x=X(d/360*TAU); el("line",{x1:x,x2:x,y1:LH-LMB,y2:LH-LMB+5,style:"stroke:var(--axis)"},g);
+      var t=el("text",{x:x,y:LH-LMB+19,"text-anchor":"middle",style:"fill:var(--muted);font:12px var(--font-mono)"},g); t.textContent=d+"°";});
+    var t2=el("text",{x:(LML+LW-LMR)/2,y:LH-2,"text-anchor":"middle",style:"fill:var(--muted);font:12px var(--font-body)"},g); t2.textContent="angle around the ring, φ";
+    var t3=el("text",{x:LML,y:LMT-2,"text-anchor":"start",style:"fill:var(--muted);font:12px var(--font-body)"},g); t3.textContent="";
+    lineState.ex=el("path",{style:"fill:none;stroke:var(--fg);stroke-width:2;stroke-linejoin:round"},svg);
+    lineState.rc=el("path",{style:"fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round"},svg);
+    lineState.cross=el("line",{y1:LMT,y2:LH-LMB,style:"stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3",visibility:"hidden"},svg);
+    lineState.dot1=el("circle",{r:4.5,style:"fill:var(--fg);stroke:var(--surface);stroke-width:2",visibility:"hidden"},svg);
+    lineState.dot2=el("circle",{r:4.5,style:"fill:var(--accent);stroke:var(--surface);stroke-width:2",visibility:"hidden"},svg);
+    el("rect",{x:LML,y:LMT,width:LW-LML-LMR,height:LH-LMT-LMB,style:"fill:transparent",id:"lineHit"},svg);
+  }
+  function lineFrame(){
+    var X=lineState.X, Y=lineState.Y, ct=Math.cos(S.t), st=Math.sin(S.t), ymax=lineState.ymax, a="", b="";
+    for(var p=0;p<NPH;p++){
+      var e=exRe[p]*ct+exIm[p]*st, r=rcRe[p]*ct+rcIm[p]*st; r=Math.max(-ymax,Math.min(ymax,r));
+      a+=(p?"L":"M")+X(PH[p]).toFixed(1)+" "+Y(e).toFixed(1); b+=(p?"L":"M")+X(PH[p]).toFixed(1)+" "+Y(r).toFixed(1);
+    }
+    lineState.ex.setAttribute("d",a); lineState.rc.setAttribute("d",b);
+    if(S.hoverPhi!==null){
+      var ph=S.hoverPhi, pi=Math.round(ph/TAU*(NPH-1)), ev=exRe[pi]*ct+exIm[pi]*st, rv=rcRe[pi]*ct+rcIm[pi]*st, x=X(ph);
+      lineState.cross.setAttribute("x1",x); lineState.cross.setAttribute("x2",x); lineState.cross.setAttribute("visibility","visible");
+      lineState.dot1.setAttribute("cx",x); lineState.dot1.setAttribute("cy",Y(ev)); lineState.dot1.setAttribute("visibility","visible");
+      lineState.dot2.setAttribute("cx",x); lineState.dot2.setAttribute("cy",Y(Math.max(-ymax,Math.min(ymax,rv)))); lineState.dot2.setAttribute("visibility","visible");
+      tipLine.innerHTML=Math.round(ph/TAU*360)+"° around the ring<br>light's field "+fmt(ev)+"<br>sum of harmonics "+fmt(rv);
+    }
+  }
+  function fmt(v){return (v>=0?"+":"−")+Math.abs(v).toFixed(2);}
+  var tipLine=document.createElement("div"); tipLine.className="tip"; tipLine.hidden=true; $("lineFig").appendChild(tipLine);
+  $("lineChart").addEventListener("pointermove",function(ev){
+    var svg=$("lineChart"), rect=svg.getBoundingClientRect(), sx=(ev.clientX-rect.left)/rect.width*LW;
+    if(sx<LML||sx>LW-LMR){hideLineHover();return;}
+    S.hoverPhi=(sx-LML)/(LW-LML-LMR)*TAU; tipLine.hidden=false;
+    var fr=$("lineFig").getBoundingClientRect(), tx=ev.clientX-fr.left+14, ty=ev.clientY-fr.top+14;
+    if(tx>fr.width-190)tx=ev.clientX-fr.left-190; tipLine.style.left=tx+"px"; tipLine.style.top=ty+"px";
+    lineFrame(); drawTop();
+  });
+  function hideLineHover(){S.hoverPhi=null; tipLine.hidden=true; ["cross","dot1","dot2"].forEach(function(k){lineState[k].setAttribute("visibility","hidden");}); drawTop();}
+  $("lineChart").addEventListener("pointerleave",hideLineHover);
+
+  // bar chart
+  var BW=720, BH=230, BML=50, BMR=14, BMT=18, BMB=40;
+  function bars(){
+    var svg=$("barChart"); svg.innerHTML="";
+    var mTop=MMAX, X=function(m){return BML+(m+0.5)/(mTop+1)*(BW-BML-BMR);}, bw=(BW-BML-BMR)/(mTop+1)-2, Y=function(v){return BMT+(1-v)*(BH-BMT-BMB);};
+    var g=el("g",{},svg);
+    [0,0.5,1].forEach(function(v){el("line",{x1:BML,x2:BW-BMR,y1:Y(v),y2:Y(v),style:"stroke:var("+(v===0?"--axis":"--grid")+");stroke-width:1"},g);
+      var t=el("text",{x:BML-8,y:Y(v)+4,"text-anchor":"end",style:"fill:var(--muted);font:12px var(--font-mono)"},g); t.textContent=v;});
+    [0,10,20,30,40,50,60,70,80].forEach(function(m){var t=el("text",{x:X(m),y:BH-BMB+17,"text-anchor":"middle",style:"fill:var(--muted);font:12px var(--font-mono)"},g); t.textContent=m;});
+    var tx=el("text",{x:(BML+BW-BMR)/2,y:BH-4,"text-anchor":"middle",style:"fill:var(--muted);font:12px var(--font-body)"},g); tx.textContent="harmonic m (up-and-downs per turn)";
+    for(var m=0;m<=mTop;m++){
+      var a=Math.hypot(cRe[m+MMAX],cIm[m+MMAX]); if(a<0.004)continue;
+      var h=Math.max(1,Y(0)-Y(a)), r=Math.min(2,bw/2,h/2), x0=X(m)-bw/2, y0=Y(a), x1=x0+bw, yb=Y(0);
+      var d="M"+x0+" "+yb+"L"+x0+" "+(y0+r)+"Q"+x0+" "+y0+" "+(x0+r)+" "+y0+"L"+(x1-r)+" "+y0+"Q"+x1+" "+y0+" "+x1+" "+(y0+r)+"L"+x1+" "+yb+"Z";
+      el("path",{d:d,style:"fill:var("+(m<=S.N?"--accent":"--axis")+")"},svg);
+    }
+    if(S.x>0.05&&S.x<=mTop+0.5){var xm=X(S.x); el("line",{x1:xm,x2:xm,y1:BMT-6,y2:Y(0),style:"stroke:var(--fg);stroke-width:1.2;stroke-dasharray:4 3"},svg);
+      var lt=el("text",{x:xm+(xm>BW-200?-6:6),y:BMT+2,"text-anchor":xm>BW-200?"end":"start",style:"fill:var(--fg);font:500 12px var(--font-mono)"},svg); lt.textContent="a = k·r·sin θ = "+S.x.toFixed(1);}
+    el("rect",{x:BML,y:BMT,width:BW-BML-BMR,height:BH-BMT-BMB,style:"fill:transparent"},svg);
+    bars.X=X;
+  }
+  var tipBar=document.createElement("div"); tipBar.className="tip"; tipBar.hidden=true; $("barFig").appendChild(tipBar);
+  $("barChart").addEventListener("pointermove",function(ev){
+    var svg=$("barChart"), rect=svg.getBoundingClientRect(), sx=(ev.clientX-rect.left)/rect.width*BW;
+    var m=Math.floor((sx-BML)/(BW-BML-BMR)*(MMAX+1));
+    if(m<0||m>MMAX){tipBar.hidden=true;return;}
+    var a=Math.hypot(cRe[m+MMAX],cIm[m+MMAX]);
+    tipBar.innerHTML="m = "+m+" ("+(m===0?"same all round":m+" up-and-down"+(m>1?"s":"")+" per turn")+")<br>size "+a.toFixed(3)+" · "+(m<=S.N?"kept":"not kept");
+    var fr=$("barFig").getBoundingClientRect(), tx=ev.clientX-fr.left+14; if(tx>fr.width-240)tx=ev.clientX-fr.left-240;
+    tipBar.style.left=tx+"px"; tipBar.style.top=(ev.clientY-fr.top+14)+"px"; tipBar.hidden=false;
+  });
+  $("barChart").addEventListener("pointerleave",function(){tipBar.hidden=true;});
+
+  // static diagrams
+  function arcPath(cx,cy,r,w,a0,a1){var ro=r+w/2, ri=r-w/2; function P(rr,a){return (cx+rr*Math.cos(a)).toFixed(2)+" "+(cy-rr*Math.sin(a)).toFixed(2);}
+    return "M"+P(ro,a0)+"A"+ro+" "+ro+" 0 0 0 "+P(ro,a1)+"L"+P(ri,a1)+"A"+ri+" "+ri+" 0 0 1 "+P(ri,a0)+"Z";}
+  function ring(cx,cy,r,m,w){var s="", n=Math.max(60,m*8); for(var i=0;i<n;i++){var a0=TAU*i/n, a1=TAU*(i+1)/n, v=Math.cos(m*(a0+a1)/2), f=v>=0?"color-mix(in oklab, var(--pos) "+Math.round(v*85)+"%, var(--mid))":"color-mix(in oklab, var(--neg) "+Math.round(-v*85)+"%, var(--mid))";
+      s+='<path d="'+arcPath(cx,cy,r,w,a0,a1)+'" style="fill:'+f+';stroke:'+f+';stroke-width:0.6"/>';}
+    s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(r+w/2)+'" style="fill:none;stroke:var(--fg);stroke-width:1"/><circle cx="'+cx+'" cy="'+cy+'" r="'+(r-w/2)+'" style="fill:none;stroke:var(--fg);stroke-width:1"/>';
+    return s;}
+  function txt(x,y,t,o){o=o||{}; return '<text x="'+x+'" y="'+y+'" text-anchor="'+(o.a||"middle")+'" style="fill:var('+(o.c||"--fg")+');font:'+(o.f||"12px var(--font-body)")+'">'+t+'</text>';}
+  function marker(id){return '<defs><marker id="'+id+'" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--fg)"/></marker></defs>';}
+  function arr(x0,y0,x1,y1,id){return '<line x1="'+x0+'" y1="'+y0+'" x2="'+x1+'" y2="'+y1+'" style="stroke:var(--fg);stroke-width:1.5" marker-end="url(#'+id+')"/>';}
+  function slice(cx,y0,w,h){
+    var x0=cx-w/2, ax=x0, sc=(w-16)/R, cy=y0+h/2, s="", d="", i;
+    s+='<rect x="'+x0+'" y="'+y0+'" width="'+w+'" height="'+h+'" style="fill:var(--grid);stroke:var(--axis)"/>';
+    s+='<rect x="'+x0+'" y="'+(y0+6)+'" width="'+(w-6)+'" height="'+(h-12)+'" style="fill:var(--surface)"/>';
+    for(i=0;i<prof.length;i++)d+=(i?"L":"M")+(ax+prof[i][0]*sc).toFixed(1)+" "+(cy-prof[i][1]*sc).toFixed(1);
+    for(i=prof.length-1;i>=0;i--)d+="L"+(ax+prof[i][0]*sc).toFixed(1)+" "+(cy+prof[i][1]*sc).toFixed(1);
+    s+='<path d="'+d+'Z" style="fill:color-mix(in oklab, var(--cell) 30%, var(--surface));stroke:var(--fg);stroke-width:1.2"/>';
+    s+='<line x1="'+ax+'" y1="'+(y0-4)+'" x2="'+ax+'" y2="'+(y0+h+4)+'" style="stroke:var(--fg);stroke-width:1.4;stroke-dasharray:4 3"/>';
+    s+=txt((ax+2.55*sc).toFixed(1),cy+9,"?",{c:"--accent",f:"700 26px var(--font-body)"});
+    return s;
+  }
+  function diagrams(){
+    var s=marker("ah1"), cols=[60,192,316,440,548,680], ms=[0,1,2,3,null,30], subs=["₀","₁","₂","₃","","₃₀"], big="600 22px var(--font-body)", sym="italic 600 16px Georgia,'Times New Roman',serif";
+    s+=txt(380,16,"known: each harmonic's pattern around the axis",{c:"--muted"});
+    cols.forEach(function(cx,i){
+      var m=ms[i];
+      if(m===null){s+=txt(cx,160,"+ … +",{f:big}); return;}
+      s+=ring(cx,58,22,m,9);
+      s+=txt(cx,102,"m = "+m,{f:"500 13px var(--font-mono)"});
+      s+=txt(cx,127,"×",{f:big});
+      s+=slice(cx,138,84,92);
+      s+=txt(cx,254,"E"+subs[i]+"(r, z)",{c:"--accent",f:sym});
+      if(i<3)s+=txt((cx+cols[i+1])/2,160,"+",{f:big});
+    });
+    s+=txt(380,278,"? = unknown field on the slice. Solved once per harmonic, in 2D.",{c:"--muted"});
+    s+='<path d="M'+(cols[0]-42)+' 286 L'+(cols[0]-42)+' 292 L'+(cols[5]+42)+' 292 L'+(cols[5]+42)+' 286" style="fill:none;stroke:var(--fg);stroke-width:1.2"/>';
+    s+=txt(380,312,"= the full 3D field, equation (7)",{f:"600 13px var(--font-body)"});
+    $("diag").innerHTML=s;
+
+    var t=marker("ah2");
+    t+=txt(20,22,"Round cell",{a:"start",f:"600 14px var(--font-head)"});
+    t+=ring(62,92,24,3,9)+arr(96,92,134,92,"ah2");
+    t+='<circle cx="178" cy="92" r="30" style="fill:color-mix(in oklab, var(--cell) 35%, var(--surface));stroke:var(--fg);stroke-width:1.2"/>';
+    t+=arr(218,92,256,92,"ah2")+ring(294,92,24,3,9);
+    t+=txt(62,138,"3 in",{f:"11px var(--font-mono)",c:"--muted"})+txt(294,138,"3 out",{f:"11px var(--font-mono)",c:"--muted"});
+    t+=txt(178,166,"pattern 3 in, pattern 3 out",{c:"--muted"});
+    t+=txt(420,22,"Oval cell",{a:"start",f:"600 14px var(--font-head)"});
+    t+=ring(462,92,24,3,9)+arr(496,92,534,92,"ah2");
+    t+='<ellipse cx="582" cy="92" rx="38" ry="24" style="fill:color-mix(in oklab, var(--cell) 35%, var(--surface));stroke:var(--fg);stroke-width:1.2"/>';
+    t+=arr(626,92,650,48,"ah2")+arr(626,92,654,92,"ah2")+arr(626,92,650,136,"ah2");
+    t+=ring(678,44,15,1,6)+ring(678,92,15,3,6)+ring(678,140,15,5,6);
+    t+=txt(702,48,"1",{a:"start",f:"11px var(--font-mono)",c:"--muted"})+txt(702,96,"3",{a:"start",f:"11px var(--font-mono)",c:"--muted"})+txt(702,144,"5",{a:"start",f:"11px var(--font-mono)",c:"--muted"});
+    t+=txt(462,138,"3 in",{f:"11px var(--font-mono)",c:"--muted"});
+    t+=txt(560,176,"pattern 3 in, patterns 1, 3 and 5 out",{c:"--muted"});
+    
+
+    var hm=[0,1,2,3,6], hs=["same all the way round","up and down once per turn","twice per turn","three times per turn","six times per turn"], u="", px0=250, px1=740, rh=68;
+    hm.forEach(function(m,i){
+      var cy=38+i*rh, amp=22, nb=180, bwid=(px1-px0)/nb, j, v, f, d="";
+      u+=ring(42,cy,20,m,8);
+      u+=txt(84,cy-3,"m = "+m,{a:"start",f:"500 13px var(--font-mono)"})+txt(84,cy+14,hs[i],{a:"start",c:"--muted",f:"12px var(--font-body)"});
+      for(j=0;j<nb;j++){v=Math.cos(m*TAU*(j+0.5)/nb); f=v>=0?"color-mix(in oklab, var(--pos) "+Math.round(v*70)+"%, var(--surface))":"color-mix(in oklab, var(--neg) "+Math.round(-v*70)+"%, var(--surface))";
+        u+='<rect x="'+(px0+j*bwid).toFixed(2)+'" y="'+(v>=0?cy-v*amp:cy).toFixed(2)+'" width="'+(bwid+0.3).toFixed(2)+'" height="'+Math.abs(v*amp).toFixed(2)+'" style="fill:'+f+'"/>';}
+      u+='<line x1="'+px0+'" x2="'+px1+'" y1="'+cy+'" y2="'+cy+'" style="stroke:var(--axis);stroke-width:1"/>';
+      for(j=0;j<=360;j++){d+=(j?"L":"M")+(px0+j/360*(px1-px0)).toFixed(1)+" "+(cy-Math.cos(m*j*Math.PI/180)*amp).toFixed(1);}
+      u+='<path d="'+d+'" style="fill:none;stroke:var(--fg);stroke-width:1.8"/>';
+    });
+    [0,90,180,270,360].forEach(function(dg){var x=px0+dg/360*(px1-px0); u+='<line x1="'+x+'" x2="'+x+'" y1="'+(38+4*rh+28)+'" y2="'+(38+4*rh+33)+'" style="stroke:var(--axis)"/>'+txt(x,38+4*rh+47,dg+"°",{c:"--muted",f:"12px var(--font-mono)"});});
+    u+=txt((px0+px1)/2,368,"angle around the ring, φ",{c:"--muted"});
+    $("harm").innerHTML=u;
+  }
+
+  // readouts
+  function notes(){
+    var th=S.theta*Math.PI/180, s=Math.sin(th), lm=S.lam/1000/NP;
+    var aTxt="k = "+kOf(S.lam).toFixed(2)+" per µm, r = "+S.rho.toFixed(2)+" µm, θ = "+S.theta+"°, so a = "+S.x.toFixed(1);
+    Array.prototype.forEach.call(document.querySelectorAll(".aNow"),function(e){e.textContent=aTxt;});
+    if(S.theta<1){$("crestNote").innerHTML="<strong>Face-on:</strong> every point on the ring is at the same stage of the wave, so the ring holds only the m = 0 pattern.";}
+    else{var sp=lm/s, nc=2*S.rho/sp;
+      $("crestNote").innerHTML="<strong>At "+S.theta+"° tilt and "+S.lam+" nm,</strong> crests are "+(lm*1000).toFixed(0)+" nm apart in plasma and "+sp.toFixed(2)+" µm apart where they cross the ring's plane, so the ring ("+(2*S.rho).toFixed(2)+" µm across) spans about "+nc.toFixed(1)+" crests.";}
+    var e=S.err*100;
+    $("errNote").innerHTML="Keeping m from −"+S.N+" to "+S.N+": largest error "+(e<0.1?"&lt; 0.1":e.toFixed(e<10?1:0))+" % of the wave's peak"+(e<1?' · <span class="ok">the sum matches</span>':" · raise N to close the gap");
+    var need=lastNeeded(cRe,cIm);
+    $("needNote").textContent="Bars above 0.001 stop at m = "+need+". Keeping N ≥ "+need+" reproduces the light on this ring.";
+    var bt=""; for(var m=0;m<=need;m++){bt+="<span>m "+m+": "+Math.hypot(cRe[m+MMAX],cIm[m+MMAX]).toFixed(3)+"</span>";} $("barTable").innerHTML=bt;
+  }
+
+  function recompute(){
+    S.x=kOf(S.lam)*S.rho*Math.sin(S.theta*Math.PI/180);
+    coefs(S.x,cRe,cIm); recon(); lineStatic(); bars(); notes(); frame(true);
+  }
+  function frame(force){drawSide(); drawTop(); lineFrame();}
+
+  function edgeNumbers(){
+    var re=new Float64Array(2*MMAX+1), im=new Float64Array(2*MMAX+1), out=[];
+    [800,650].forEach(function(l){coefs(kOf(l)*R,re,im); out.push(lastNeeded(re,im));});
+    $("edgeLine").innerHTML="<strong>Edge-on light takes the most.</strong> Up to about "+out[0]+" harmonics are present at 800 nm and "+out[1]+" at 650 nm, and each is a small, independent 2D solve.";
+  }
+
+  // controls
+  function sync(){
+    S.theta=+$("tilt").value; S.N=+$("nkeep").value; S.rho=+$("rho").value; S.lam=+$("lam").value;
+    $("tiltOut").textContent=S.theta+"°"+(S.theta===0?" face-on":S.theta===90?" edge-on":"");
+    $("nOut").textContent=S.N;
+    $("rhoOut").textContent=S.rho.toFixed(2)+" µm"+(S.rho>=3.9?" (edge)":"");
+    [["tilt","tilt3"],["rho","rho3"],["nkeep","nkeep3"]].forEach(function(pr){$(pr[1]).value=$(pr[0]).value;});
+    $("tilt3Out").textContent=$("tiltOut").textContent; $("rho3Out").textContent=$("rhoOut").textContent; $("nkeep3Out").textContent=S.N;
+    recompute();
+  }
+  ["tilt","nkeep","rho","lam"].forEach(function(id){$(id).addEventListener("input",sync);});
+  [["tilt","tilt3"],["rho","rho3"],["nkeep","nkeep3"]].forEach(function(pr){$(pr[1]).addEventListener("input",function(){$(pr[0]).value=this.value; sync();});});
+  $("play").addEventListener("click",function(){S.playing=!S.playing; this.textContent=S.playing?"Pause wave":"Play wave"; if(S.playing){last=null; requestAnimationFrame(loop);}});
+  $("play").textContent=S.playing?"Pause wave":"Play wave";
+
+  var last=null;
+  function loop(ts){
+    if(!S.playing)return;
+    if(last!==null){S.t+=(ts-last)/1000*TAU/2.6;}
+    last=ts; frame(); requestAnimationFrame(loop);
+  }
+
+  var lastW=-1;
+  function relayout(force){
+    var w=$("side").parentElement.clientWidth+","+$("top").parentElement.clientWidth;
+    if(!force&&w===lastW)return; lastW=w; side.resize(); top.resize(); frame();
+  }
+  function retheme(){readTokens(); relayout(true);}
+  readTokens(); side.resize(); top.resize(); diagrams(); edgeNumbers(); sync();
+  if(window.ResizeObserver){new ResizeObserver(function(){relayout();}).observe($("side").parentElement.parentElement);} else {window.addEventListener("resize",relayout);}
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",retheme);
+  new MutationObserver(retheme).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){frame();});
+  if(S.playing)requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
