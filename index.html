@@ -43,8 +43,6 @@ h2{font-family:var(--font-head);font-weight:600;font-size:clamp(21px,2.6vw,26px)
 h2 .num{font-family:var(--font-mono);font-weight:500;font-size:14px;color:var(--accent)}
 p{margin:0;max-width:66ch}
 .lede{font-size:18px}
-.short{margin-top:18px;max-width:66ch;display:grid;gap:6px}
-.short b{font-family:var(--font-head);font-weight:600;font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 .controls{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin-top:28px;padding-block:12px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:end}
 .controls .ctl{flex:1 1 170px}
 .controls .ctl.btn{flex:0 0 auto}
@@ -109,10 +107,6 @@ p i,li i,figcaption i,summary i,.eq i{font-family:Georgia,'Times New Roman',seri
     <p class="eyebrow">Red blood cell scattering · how the solver works</p>
     <h1>One slice, any tilt</h1>
     <p class="lede">Seen face-on, the model red blood cell is a circle: its biconcave outline turned around its axis. Light can still arrive from any angle. This page shows why one 2D slice through the axis is enough to get the full 3D answer.</p>
-    <div class="short">
-      <b>Short answer</b>
-      <p>Walk around any ring that circles the cell's axis and the incoming light rises and falls in a pattern that repeats every turn. Any such pattern is a sum of simple ones: the same all the way round, up and down once per turn, twice per turn, and so on. A round cell answers each simple pattern with the same pattern, so each is solved on its own on the 2D slice. Adding the answers gives the 3D field. Tilting the light only changes how much of each simple pattern it contains.</p>
-    </div>
   </header>
 
   <div class="controls" role="group" aria-label="Settings for every figure on this page">
