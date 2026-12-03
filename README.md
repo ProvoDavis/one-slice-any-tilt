@@ -20,23 +20,6 @@ The same problem can be solved on a 2D slice through the cell's axis, at a small
 fraction of the cost. It is not obvious why this is allowed, because light arriving at
 an angle does not share the cell's symmetry. This page shows why it works.
 
-## The answer in brief
-
-Seen face-on, the model cell is a circle: its biconcave outline turned around an axis.
-
-1. Walk around any ring that circles the axis. The incoming light rises and falls in a
-   pattern that returns to its starting value after each full turn.
-2. Any such pattern is a sum of simple ones (harmonics): the same all the way round,
-   up and down once per turn, twice per turn, and so on. For a plane wave the amounts
-   are Bessel functions.
-3. Because the cell is round, each harmonic scatters only into the same harmonic.
-   Maxwell's equations split into one separate equation per harmonic, with only the
-   distance from the axis and the height left in it. That is a 2D problem.
-4. Adding the solved harmonics gives the full 3D field.
-5. Tilting the light changes how much of each harmonic is present. It changes the source
-   in each harmonic's equation but not the operator, so the costly part of each solve
-   is done once per wavelength and reused for every direction.
-
 ## What is on the page
 
 - **Figure 1:** the cell in side view and top view, with the tilted wave moving
