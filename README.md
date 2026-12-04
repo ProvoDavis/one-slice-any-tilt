@@ -30,8 +30,9 @@ an angle does not share the cell's symmetry. This page shows why it works.
   tilt, the ring radius and the number of harmonics kept.
 - **Figure 4:** the field as a sum of known patterns around the axis times unknown
   fields on the slice.
-- **Figure 5:** a solved case at 800 nm, face-on and edge-on: the incoming light
-  beside the total field, which shows what the cell does to the light.
+- **Figure 5:** solved cases at 800 nm for ten tilts of the light, from face-on (0°)
+  to edge-on (90°) in 10° steps, chosen with a slider: the incoming light above the
+  total field, which shows what the cell does to the light.
 - Nine numbered equations, each placed beside the figure it describes, with
   click-to-expand derivations for the steps that are usually skipped.
 
