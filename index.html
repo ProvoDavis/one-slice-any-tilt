@@ -245,17 +245,16 @@ p i,li i,figcaption i,summary i,.eq i{font-family:Georgia,'Times New Roman',seri
 
   <section class="step" aria-labelledby="s6">
     <h2 id="s6"><span class="num">6</span>What the cell does to the light</h2>
-    <p>Figures 1 to 4 draw the incoming light alone. Figure 5 shows solved cases at 800 nm, with the light tilted from 0° (face-on) to 90° (edge-on) in steps of 10°. All ten tilts came from one run: each harmonic was solved once, and every tilt was one more source (step 5). The top picture is the incoming light. The bottom picture is the total field: the incoming light plus the scattered light, found by adding up the solved harmonics as in equation (7). It includes light scattered any number of times inside the cell.</p>
-    <p>The cell's refractive index (1.40) is close to that of the plasma (1.345), so the cell changes the light gently. Crests that pass through the cell fall behind the crests that pass beside it. The more edge-on the light, the longer its path through the cell, the further its crests fall behind, and the stronger the brightest spot: from 1.3 times the incoming peak at 0° to about 1.85 times at 90°. The pictures reach 1.5 µm past the cell, so the light that has crossed it is in view at every tilt. Compare the two pictures behind the cell to see the shift.</p>
+    <p>Figures 1 to 4 draw the incoming light alone. Figure 5 shows solved cases at 800 nm, with the light tilted from 0° (face-on) to 90° (edge-on) in steps of 10°. All ten tilts came from one run: each harmonic was solved once, and every tilt was one more source (step 5). The picture is the total field: the incoming light plus the scattered light, found by adding up the solved harmonics as in equation (7). It includes light scattered any number of times inside the cell.</p>
+    <p>The cell's refractive index (1.40) is close to that of the plasma (1.345), so the cell changes the light gently. Crests that pass through the cell fall behind the crests that pass beside it. The more edge-on the light, the longer its path through the cell, the further its crests fall behind, and the stronger the brightest spot: from 1.3 times the incoming peak at 0° to about 1.85 times at 90°. The picture reaches 1.5 µm past the cell, so the light that has crossed it is in view at every tilt. Look behind the cell to see the shift.</p>
     <figure class="fig" id="solvedFig">
       <div class="mini" role="group" aria-label="Setting for Figure 5">
         <div class="ctl"><label for="tilt5">Tilt from the axis, θ <output id="tilt5Out" for="tilt5">60°</output></label><input id="tilt5" type="range" min="0" max="90" step="10" value="60"></div>
       </div>
       <div class="rows">
-        <div class="v"><h3>Incoming light alone</h3><canvas id="f5in" role="img" aria-label="Incoming plane wave in the cut through the cell's axis"></canvas></div>
         <div class="v"><h3>Total field: incoming plus scattered (solved)</h3><canvas id="f5tot" role="img" aria-label="Solved total field in the cut through the cell's axis"></canvas></div>
       </div>
-      <figcaption><strong class="fn">Figure 5.</strong> <span id="f5note"></span> Both pictures are the cut through the axis, as in the side view of Figure 1, at 800 nm, with the electric field pointing out of the picture. The colour scale is the same for both pictures and every tilt: full colour is 1.25 times the incoming peak, and stronger field is drawn at full colour. The pictures stop 1.5 µm outside the cell, where the solver's absorbing layer begins. The sliders at the top of the page do not change this figure; the slider above the pictures does.</figcaption>
+      <figcaption><strong class="fn">Figure 5.</strong> <span id="f5note"></span> The picture is the cut through the axis, as in the side view of Figure 1, at 800 nm, with the electric field pointing out of the picture. The colour scale is the same at every tilt: full colour is 1.25 times the incoming peak, and stronger field is drawn at full colour. The picture stops 1.5 µm outside the cell, where the solver's absorbing layer begins. The sliders at the top of the page do not change this figure; the slider above the picture does.</figcaption>
     </figure>
   </section>
 </div>
@@ -564,12 +563,12 @@ window.F5DATA={"k":10.563605297695679,"tilts":[0.0,10.0,20.0,30.0,40.0,50.0,60.0
 
 
   // Figure 5: solved field at 800 nm, tilts 0-90 degrees (scattered field stored; incoming wave added here)
-  var F5={j:0,ready:false,c:[]}, f5in=new View("f5in",0.5), f5tot=new View("f5tot",0.5);
+  var F5={j:0,ready:false,c:[]}, f5tot=new View("f5tot",0.5);
   var F5NOTE=["<strong>Face-on light: the crests leave the cell bent, not broken.</strong> Under the rim, the thickest part, they are about 0.17 of a wavelength behind the incoming crests; under the thin centre, about 0.05. The field's peak stays within about 30 % of the incoming peak: the strongest spot, 1.3 times, is about 1.3 µm below the rim.", "<strong>At 10°, the light behaves almost as it does face-on.</strong> Just behind the cell, the crests are up to about 0.19 of a wavelength behind the incoming crests. The strongest field in the picture is 1.3 times the incoming peak, about 1.4 µm below the left-hand rim.", "<strong>At 20°, the picture still looks much like face-on.</strong> The longest straight path through the cell is still the rim's thickness, about 2.6 µm. Just behind the cell, the crests are up to about 0.19 of a wavelength behind the incoming crests. The strongest field in the picture is 1.3 times the incoming peak, about 1.7 µm below the right-hand rim, at the picture's lower edge.", "<strong>At 30°, the light still crosses the cell mostly through its thickness.</strong> The longest straight path through the cell is about 2.6 µm, as face-on. Just behind the cell, the crests are up to about 0.20 of a wavelength behind the incoming crests. The strongest field in the picture is 1.3 times the incoming peak, about 1.9 µm below the right-hand rim.", "<strong>At 40°, a stronger spot appears just outside the right-hand rim.</strong> There the field reaches 1.4 times the incoming peak. Just behind the cell, the crests are up to about 0.22 of a wavelength behind the incoming crests.", "<strong>At 50°, the paths through the cell begin to lengthen.</strong> The longest straight path through the cell is 2.8 µm. Just behind the cell, the crests are up to about 0.21 of a wavelength behind the incoming crests. The strongest field in the picture is 1.4 times the incoming peak, about 2.3 µm past the right-hand rim, at the picture's right edge.", "<strong>At 60°, a bright spot forms about 1 µm past the right-hand rim.</strong> It reaches 1.55 times the incoming peak (beyond the colour scale). Just behind the cell, the crests are up to about 0.27 of a wavelength behind the incoming crests.", "<strong>At 70°, some light crosses the cell almost lengthwise.</strong> The longest straight path through the cell is 6.8 µm, and just behind the cell the crests are up to about 0.40 of a wavelength behind the incoming crests. The strongest field, 1.5 times the incoming peak, is about 1.6 µm past the right-hand rim (beyond the colour scale).", "<strong>At 80°, the light crosses almost the full width of the cell.</strong> The longest straight path through the cell is 7.6 µm, and just behind the cell the crests are up to about 0.45 of a wavelength behind the incoming crests. The field's peak, 1.8 times the incoming peak, is inside the cell near the right-hand rim (beyond the colour scale).", "<strong>Edge-on light: the cell acts as a weak lens.</strong> Light that has crossed the full width of the cell is about 0.4 of a wavelength behind the incoming crests, and the cell gathers light toward its mid-plane. The field's peak reaches about 1.85 times the incoming peak, on the mid-plane inside the cell and again about 1 µm past the right-hand rim (beyond the colour scale)."];
   (function(){
     var D=window.F5DATA; if(!D||!D.f)return;
     F5.D=D; F5.k=D.k; F5.xmin=D.x0; F5.xmax=D.x0+(D.nx-1)*D.dx; F5.zmin=D.z0; F5.zmax=D.z0+(D.nz-1)*D.dz;
-    f5in.aspect=f5tot.aspect=(F5.zmax-F5.zmin)/(F5.xmax-F5.xmin);
+    f5tot.aspect=(F5.zmax-F5.zmin)/(F5.xmax-F5.xmin);
     F5.ready=true;
   })();
   function f5field(j){
@@ -581,7 +580,7 @@ window.F5DATA={"k":10.563605297695679,"tilts":[0.0,10.0,20.0,30.0,40.0,50.0,60.0
     return F5.c[j];
   }
   function drawSolved(){
-    if(!F5.ready||!f5in.w)return;
+    if(!F5.ready||!f5tot.w)return;
     var D=F5.D, o=f5field(F5.j), k=F5.k, th=D.tilts[F5.j]*Math.PI/180, sn=Math.sin(th), cs=Math.cos(th), ct=Math.cos(S.t), st=Math.sin(S.t);
     var xmin=F5.xmin, xmax=F5.xmax, zmin=F5.zmin, zmax=F5.zmax, nx=D.nx, nz=D.nz, norm=1.25;
     function inc(x,z){return Math.cos(k*(x*sn-z*cs)-S.t)/norm;}
@@ -593,7 +592,7 @@ window.F5DATA={"k":10.563605297695679,"tilts":[0.0,10.0,20.0,30.0,40.0,50.0,60.0
       var ph=k*(x*sn-z*cs);
       return ((Math.cos(ph)+sr)*ct+(Math.sin(ph)+si)*st)/norm;
     }
-    [[f5in,inc],[f5tot,tot]].forEach(function(pr){
+    [[f5tot,tot]].forEach(function(pr){
       var V=pr[0], ctx=V.ctx, n=prof.length-1, i;
       V.field(xmin,xmax,zmin,zmax,pr[1]);
       function X(x){return (x-xmin)/(xmax-xmin)*V.w;} function Y(z){return (zmax-z)/(zmax-zmin)*V.h;}
@@ -672,12 +671,12 @@ window.F5DATA={"k":10.563605297695679,"tilts":[0.0,10.0,20.0,30.0,40.0,50.0,60.0
 
   var lastW=-1;
   function relayout(force){
-    var w=$("side").parentElement.clientWidth+","+$("top").parentElement.clientWidth+","+$("f5in").parentElement.clientWidth;
-    if(!force&&w===lastW)return; lastW=w; side.resize(); top.resize(); f5in.resize(); f5tot.resize(); frame();
+    var w=$("side").parentElement.clientWidth+","+$("top").parentElement.clientWidth+","+$("f5tot").parentElement.clientWidth;
+    if(!force&&w===lastW)return; lastW=w; side.resize(); top.resize(); f5tot.resize(); frame();
   }
   function retheme(){readTokens(); relayout(true);}
-  readTokens(); side.resize(); top.resize(); f5in.resize(); f5tot.resize(); diagrams(); edgeNumbers(); f5sync(); sync();
-  if(window.ResizeObserver){var ro=new ResizeObserver(function(){relayout();}); ro.observe($("side").parentElement.parentElement); ro.observe($("f5in").parentElement.parentElement);} else {window.addEventListener("resize",relayout);}
+  readTokens(); side.resize(); top.resize(); f5tot.resize(); diagrams(); edgeNumbers(); f5sync(); sync();
+  if(window.ResizeObserver){var ro=new ResizeObserver(function(){relayout();}); ro.observe($("side").parentElement.parentElement); ro.observe($("f5tot").parentElement.parentElement);} else {window.addEventListener("resize",relayout);}
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",retheme);
   new MutationObserver(retheme).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){frame();});
