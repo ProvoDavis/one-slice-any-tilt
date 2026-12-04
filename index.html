@@ -258,7 +258,7 @@ p i,li i,figcaption i,summary i,.eq i{font-family:Georgia,'Times New Roman',seri
         <div class="v"><h3>Incoming light alone</h3><canvas id="f5in" role="img" aria-label="Incoming plane wave in the cut through the cell's axis"></canvas></div>
         <div class="v"><h3>Total field: incoming plus scattered (solved)</h3><canvas id="f5tot" role="img" aria-label="Solved total field in the cut through the cell's axis"></canvas></div>
       </div>
-      <figcaption><strong class="fn">Figure 5.</strong> <span id="f5note"></span> Both pictures are the cut through the axis, as in the side view of Figure 1, at 800 nm, with the electric field pointing out of the picture and one colour scale for both. They stop 0.3 µm outside the cell, where the solver's absorbing layer begins. The sliders at the top of the page do not change this figure; the two buttons above it do.</figcaption>
+      <figcaption><strong class="fn">Figure 5.</strong> <span id="f5note"></span> Both pictures are the cut through the axis, as in the side view of Figure 1, at 800 nm, with the electric field pointing out of the picture. The colour scale is the same for both pictures and both settings: full colour is 1.25 times the incoming peak, and stronger field is drawn at full colour. They stop 0.3 µm outside the cell, where the solver's absorbing layer begins. The sliders at the top of the page do not change this figure; the two buttons above it do.</figcaption>
     </figure>
   </section>
 </div>
@@ -580,7 +580,7 @@ window.F5DATA={"k":10.563605297695679,"face":{"nx":210,"nz":79,"x0":-4.19,"dx":0
   function drawSolved(){
     if(!F5.ready||!f5in.w)return;
     var o=F5[F5.mode], d=o.d, k=F5.k, edge=F5.mode==="edge", ct=Math.cos(S.t), st=Math.sin(S.t);
-    var xmin=d.x0, xmax=d.x0+(d.nx-1)*d.dx, zmin=d.z0, zmax=d.z0+(d.nz-1)*d.dz, norm=d.peakTotal;
+    var xmin=d.x0, xmax=d.x0+(d.nx-1)*d.dx, zmin=d.z0, zmax=d.z0+(d.nz-1)*d.dz, norm=1.25;
     function inc(x,z){return Math.cos((edge?k*x:-k*z)-S.t)/norm;}
     function tot(x,z){
       var fx=(x-d.x0)/d.dx, fz=(z-d.z0)/d.dz, ix=Math.max(0,Math.min(d.nx-2,Math.floor(fx))), iz=Math.max(0,Math.min(d.nz-2,Math.floor(fz)));
@@ -610,7 +610,7 @@ window.F5DATA={"k":10.563605297695679,"face":{"nx":210,"nz":79,"x0":-4.19,"dx":0
     F5.mode=mode; $("f5face").setAttribute("aria-pressed",mode==="face"); $("f5edge").setAttribute("aria-pressed",mode==="edge");
     $("f5note").innerHTML=mode==="face"
       ?"<strong>Face-on light: the crests leave the cell bent, not broken.</strong> Under the rim, the thickest part, they are about 0.17 of a wavelength behind the incoming crests; under the thin centre, about 0.05. The field's peak stays within about 20 % of the incoming peak everywhere."
-      :"<strong>Edge-on light: the cell acts as a weak lens.</strong> Light that has crossed the full width of the cell is about 0.4 of a wavelength behind the incoming crests, and the cell gathers light toward its mid-plane, where the field's peak reaches 1.8 times the incoming peak.";
+      :"<strong>Edge-on light: the cell acts as a weak lens.</strong> Light that has crossed the full width of the cell is about 0.4 of a wavelength behind the incoming crests, and the cell gathers light toward its mid-plane, where the field's peak reaches 1.8 times the incoming peak (beyond the colour scale).";
     drawSolved();
   }
   $("f5face").addEventListener("click",function(){f5set("face");});
